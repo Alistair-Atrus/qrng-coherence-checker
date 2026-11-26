@@ -11,6 +11,8 @@ Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-
 | NIST Randomness Beacon | Public signed 512-bit pulse every 60 seconds, chain 2 | No | Live, fresh, CORS `*` |
 | CURBy — CU Randomness Beacon | Entangled photon pairs, Bell-test certified (Twine), 512 bits per round | No | API live, latest round stale: round 28297, 2025-08-22. Flagged stale and excluded from fresh draws. |
 | ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | Yes, free | Key-gated. Free tier: 100 requests per calendar month, no AWS account required. |
+| LfDR.de | ID Quantique Quantis hardware, Germany — on-demand photon-detection draws, 64 bytes HEX per draw | No | Live, fresh. Direct browser fetch is CORS-blocked (ACAO: lfdr.de only), so it is fetched relay-only, with the route labelled. If all relays fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
+| DRAND — control | Distributed BLS threshold beacon, api.drand.sh/public/latest, signed, fresh ~30s rounds | No | Live, CORS open. **Non-quantum control, not a QRNG.** Scored for z only, never entered into Stouffer. Contrast: quantum sources together + DRAND flat strengthens a coherence claim; all moving together points at a shared artefact. |
 | GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token, optional | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. Not needed for QRNG draws. |
 
 Legacy QRNG@ANU was removed in v0.1.1. ANU retired that old unkeyed endpoint; it timed out on every check.
@@ -63,4 +65,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.1.1 — 2026-11-26. See `CHANGELOG.md`.
+v0.2.0 — 2026-11-26. See `CHANGELOG.md`.
