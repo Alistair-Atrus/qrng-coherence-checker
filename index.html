@@ -292,8 +292,7 @@
       <footer>
         Sources: <a href="https://beacon.nist.gov/home" target="_blank" rel="noopener">NIST Randomness Beacon</a> ·
         <a href="https://random.colorado.edu" target="_blank" rel="noopener">CURBy, University of Colorado Boulder</a> ·
-        <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a> ·
-        <a href="https://qrng.anu.edu.au" target="_blank" rel="noopener">QRNG@ANU legacy service</a>
+        <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a>
       </footer>
     </div>
     <script>
@@ -503,19 +502,6 @@
                   throw new Error("the browser blocked the request before a usable reply arrived. ANU is fetched direct-only (relays cannot forward your key) — and if a key is rejected, ANU's gateway can answer without CORS headers, which the browser reports the same way. Verify the key at quantumnumbers.anu.edu.au, then retry.");
                 }
                 throw e;
-              });
-          }
-        },
-        {
-          id: "anuLegacy", name: "QRNG@ANU — legacy service", short: "ANU legacy",
-          basis: "The original unkeyed ANU vacuum-fluctuation API. Being scaled back and retired by ANU; limited to one request per minute and often unreachable.",
-          endpoint: "qrng.anu.edu.au/API/jsonI.php",
-          fetch: function (key, onRoute) {
-            return fetchJsonRoutes(routesFor("https://qrng.anu.edu.au/API/jsonI.php?length=64&type=uint8", 15000, 20000), onRoute)
-              .then(function (got) {
-                var j = got.json;
-                if (!j || j.success !== true || !j.data) throw new Error("legacy service returned no data");
-                return { bytes: new Uint8Array(j.data), sampleTime: new Date(), ref: "on-demand draw", via: got.via, note: "" };
               });
           }
         }
