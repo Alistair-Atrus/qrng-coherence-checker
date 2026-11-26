@@ -4,6 +4,12 @@
 
 - None.
 
+## v0.2.0 — 2026-11-26
+
+- Added LfDR.de as a third live QRNG alongside NIST and ANU: ID Quantique Quantis hardware, on-demand 64-byte HEX draws from `lfdr.de/qrng_api/qrng`, parsed from the `qrn` field, counted in Stouffer when fresh. Relay-only in the browser (direct fetch is CORS-blocked by lfdr.de); if all relays fail it shows Blocked / relay-only, never faked.
+- Added DRAND as a non-quantum control: `api.drand.sh/public/latest`, signed, fresh ~30s rounds, labelled "Control — non-quantum (DRAND, distributed BLS threshold beacon)", scored for z only, never entered into Stouffer. Verdict now includes an explicit control-contrast reading.
+- CURBy stays stale-flagged, GCP 2.0 stays a separate readout card, ANU and GCP key fields remain separate. Q-EaaS, QRNGAPI simulator, and Free Universe Splitter were not added.
+
 ## v0.1.1 — 2026-11-26
 
 - Removed legacy QRNG@ANU (QRNG@ANU) entirely: no source card, no fetch during baseline/focus draws or Test connections, no footer link. ANU retired that old unkeyed endpoint; it timed out on every check.
