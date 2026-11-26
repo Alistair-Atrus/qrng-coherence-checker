@@ -1,0 +1,61 @@
+# QRNG Coherence Checker
+
+Standalone multi-source QRNG coherence checker. It fetches real quantum random numbers from multiple public sources, in parallel, and compares them for coherence and for alignment with the user. Nothing is generated or simulated locally.
+
+Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-coherence-checker/
+
+## Sources
+
+| Source | What it is | Key needed | Status, 2026-11-26 |
+|---|---|---|---|
+| NIST Randomness Beacon | Public signed 512-bit pulse every 60 seconds, chain 2 | No | Live, fresh, CORS `*` |
+| CURBy — CU Randomness Beacon | Entangled photon pairs, Bell-test certified (Twine), 512 bits per round | No | API live, latest round stale: round 28297, 2025-08-22. Flagged stale and excluded from fresh draws. |
+| ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | Yes, free | Key-gated. Free tier: 100 requests per calendar month, no AWS account required. |
+| QRNG@ANU — legacy | Original unkeyed ANU vacuum-fluctuation API | No | Being scaled back and retired by ANU; often unreachable. Included as a legacy check, not relied on. |
+| GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. |
+
+A labelled local control using `crypto.getRandomValues()` is available for comparison. It is explicitly not quantum.
+
+## How a check works
+
+1. **Test connections** — fetches each source and reports status, timestamp, bytes, and route.
+2. **Capture baseline** — fetches a baseline sample from each fresh source before the user focuses.
+3. **Run focus draw** — fetches a focus sample while the user holds their intention / question.
+4. **Score** — per source: bit-balance z-score, p-value, runs test, bit map, and SHA-256 of the raw bytes.
+5. **Coherence** — fresh sources are combined with Stouffer Z. Same-direction deviation at the same time across independent sources is the coherence signal; a single source drifting alone is not.
+6. **Alignment** — focus-minus-baseline shift, per user, logged over many draws. One draw proves nothing; a trend is the signal.
+
+Every reading shows provenance: source, time, status, route, raw hash. If a source is down, stale, or key-gated, it is shown as such and excluded by name. No source is silently replaced with a pseudo-random fallback.
+
+## Blocked here
+
+If direct, allorigins, and codetabs routes all fail identically for every source at the same time, the checker reports **Blocked here**, not Down. That means the viewing environment is refusing cross-origin requests entirely. The embedded Muse artifact view does this. Use the **Download standalone copy (.html)** button in the Session panel, save the file, and open it in Edge or Chrome, where the same fetches run directly from the browser.
+
+## ANU key setup
+
+1. Sign up at https://quantumnumbers.anu.edu.au/ — free tier, 100 requests per calendar month, no AWS account required.
+2. Copy the free API key from the API Keys page.
+3. Paste it into the **ANU Quantum Numbers** key field in the checker. It is stored only in your browser (localStorage), and is never sent anywhere except to ANU. It unlocks ANU only.
+4. Do not paste the ANU key into the GCP field, and do not paste any key in chat or in the repo.
+
+## GCP token setup
+
+GCP 2.0 needs a separate token of its own, from gcp2.net. It is not the ANU key. Paste it into the separate **GCP 2.0 token** field. Without it, GCP reports token-gated, with the exact case stated.
+
+## Files
+
+- `index.html` — the whole checker, single file, no build step. Open it directly in a browser, or serve it with GitHub Pages.
+- `README.md` — this file.
+- `CHANGELOG.md` — version history.
+
+## Limits, honestly stated
+
+- NIST is a public beacon, not on-demand per user: everyone gets the same pulse for that minute.
+- CURBy's latest round was stale at last check (2025-08-22). It is flagged, not used as fresh.
+- ANU's gateway can answer a rejected key without CORS headers, which a browser reports the same way as a blocked request. Verify the key at quantumnumbers.anu.edu.au, then retry.
+- The in-browser live draw could not be exercised in the builder audit sandbox, which blocks external egress. Verify live in a full browser with the standalone copy or the Pages site.
+- A coherence signal is a testable, multi-source deviation. It is not proof of a mechanism on its own.
+
+## Version
+
+v0.1.0 — first publish, 2026-11-26. See `CHANGELOG.md`.
