@@ -185,10 +185,12 @@
         <h1>QRNG Coherence Checker</h1>
         <p class="lede">
           Every draw on this page is fetched live from a real quantum or public-beacon source —
-          <strong>nothing is generated, simulated, or filled in locally</strong>. Each source is scored on its own,
+          <strong>nothing is generated, simulated, or filled in locally</strong>. Each quantum source is scored on its own,
           then checked against the others: a deviation one source shows alone is drift; the same deviation,
           in the same direction, in the same window, across independent laboratories is the coherence signal.
-          A source that is down, stale, or key-gated is shown exactly as that — and if the view you are
+          DRAND is included only as a non-quantum control — it never enters the combination, and its job is contrast:
+          if the quantum sources deviate together and DRAND does not, that strengthens a coherence claim; if all move
+          together, it points at a shared artefact. A source that is down, stale, or key-gated is shown exactly as that — and if the view you are
           reading this in blocks the request before it ever leaves, that is shown as that too, never dressed up as a dead source.
         </p>
       </header>
@@ -227,7 +229,8 @@
           <div class="protocol" id="protocolBox">
             <b>Locked protocol.</b> Statistic fixed before any fetch: per source, bit-balance z on the raw bits
             (z = (ones − n/2) / √(n/4), two-sided p), plus a runs test. Cross-source: Stouffer Z = Σz / √k over
-            fresh sources only. Alignment: focus Stouffer Z minus baseline Stouffer Z, same session, same statistic.
+            fresh quantum sources only (NIST, CURBy, ANU, LfDR). DRAND is a non-quantum control and GCP 2.0 is a
+            field readout — neither ever enters the Stouffer combination. Alignment: focus Stouffer Z minus baseline Stouffer Z, same session, same statistic.
             Stale, duplicate, or failed samples are excluded from the combination and named — never silently dropped.
           </div>
           <p class="runline" id="runLine" aria-live="polite"></p>
@@ -286,13 +289,18 @@
           <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. Keyed requests are the exception: ANU and a GCP token are fetched direct only, because a relay cannot forward a key or an Authorization header.</p>
           <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. NIST and CURBy were verified live from outside this view on the day this was written; a “Blocked here” card is never evidence against a source.</p>
           <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) unlocks ANU's on-demand draws and nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
+          <p><b>LfDR, relay-only.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore fetches LfDR through its relay routes and labels the route on every LfDR card and sample. A relay returns the source's response verbatim — it cannot create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every relay fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
+          <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
         </div>
       </section>
 
       <footer>
         Sources: <a href="https://beacon.nist.gov/home" target="_blank" rel="noopener">NIST Randomness Beacon</a> ·
         <a href="https://random.colorado.edu" target="_blank" rel="noopener">CURBy, University of Colorado Boulder</a> ·
-        <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a>
+        <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a> ·
+        <a href="https://lfdr.de" target="_blank" rel="noopener">LfDR.de — Quantis QRNG</a> ·
+        <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a>
       </footer>
     </div>
     <script>
@@ -504,8 +512,82 @@
                 throw e;
               });
           }
+        },
+        {
+          id: "lfdr", name: "LfDR — Quantis QRNG", short: "LfDR",
+          basis: "ID Quantique Quantis hardware, hosted by LfDR.de — a fresh, private, on-demand sample per request. No key. Relay-only in the browser: lfdr.de locks CORS to its own origin, so direct fetch is blocked by design and every sample arrives via a labelled relay route.",
+          endpoint: "lfdr.de/qrng_api/qrng?length=64&format=HEX",
+          relayOnly: true,
+          fetch: function (key, onRoute) {
+            return fetchJsonRoutes(routesFor("https://lfdr.de/qrng_api/qrng?length=64&format=HEX", 15000, 20000), onRoute)
+              .then(function (got) {
+                var j = got.json;
+                if (!j || typeof j.qrn !== "string") throw new Error("LfDR returned no qrn value — no draw was received via " + got.via);
+                var hex = j.qrn.trim();
+                if (!/^[0-9a-fA-F]{128}$/.test(hex)) throw new Error("LfDR qrn was not 64 bytes of hex (got " + hex.length + " chars) via " + got.via);
+                return {
+                  bytes: hexToBytes(hex),
+                  sampleTime: new Date(),
+                  ref: "on-demand draw",
+                  via: got.via,
+                  note: "Relay-only source — direct browser fetch is CORS-blocked by lfdr.de (Access-Control-Allow-Origin: https://lfdr.de only). Route shown above is the relay that returned this response verbatim; the hash verifies the bytes."
+                };
+              });
+          }
         }
       ];
+
+      /* ---------- DRAND control (non-quantum, never in Stouffer) ---------- */
+      var DRAND = {
+        id: "drand",
+        name: "Control — non-quantum (DRAND, distributed BLS threshold beacon)",
+        short: "DRAND",
+        endpoint: "api.drand.sh/public/latest"
+      };
+      function fetchDrandRaw(onRoute) {
+        return fetchJsonRoutes(routesFor("https://api.drand.sh/public/latest", 15000, 20000), onRoute)
+          .then(function (got) {
+            var j = got.json;
+            if (!j || typeof j.randomness !== "string") throw new Error("DRAND returned no randomness value");
+            var hex = j.randomness.trim();
+            if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error("DRAND randomness was not 32 bytes of hex");
+            if (!j.previous_signature || typeof j.previous_signature !== "string") throw new Error("DRAND round had no previous_signature — chain link missing");
+            var roundNo = parseInt(j.round, 10);
+            if (!isFinite(roundNo)) throw new Error("DRAND returned no valid round number");
+            return {
+              bytes: hexToBytes(hex),
+              sampleTime: new Date(),
+              ref: "round " + roundNo,
+              via: got.via,
+              round: roundNo,
+              note: "Control only — non-quantum distributed BLS threshold beacon. Signed randomness, chained via previous_signature. Excluded from the Stouffer combination by design."
+            };
+          });
+      }
+      function fetchDrandSample() {
+        setBoard("drand", "checking", "Fetching DRAND control round…");
+        return fetchDrandRaw(function (routeName) {
+          setBoard("drand", "checking", "Fetching DRAND control — " + routeName + " route…");
+        }).then(function (res) {
+          var stats = bitStats(res.bytes);
+          return sha256Hex(res.bytes).then(function (hash) {
+            res.stats = stats; res.hash = hash; res.fetchedAt = new Date();
+            res.stale = false; res.fresh = true;
+            var detail = "Sample " + fmtTime(res.sampleTime) + " (" + ageText(res.sampleTime) + ") · " + res.ref + " · z " + fmtZ(stats.z) +
+              (res.via && res.via !== "direct" ? " · fetched via " + res.via : "") + " · control only — not in Stouffer";
+            setBoard("drand", "live", detail);
+            return { ok: true, res: res };
+          });
+        }).catch(function (e) {
+          if (isNetBlock(e.message)) {
+            setBoard("drand", "blocked", "Every route refused before a reply arrived · " + fmtTime(new Date()) + " — this view is blocking cross-origin requests. That says nothing about DRAND itself. Use the standalone copy in Session to reach it.");
+            return { ok: false, blocked: true, error: e.message };
+          }
+          setBoard("drand", "down", "Fetch failed: " + e.message + " · " + fmtTime(new Date()));
+          return { ok: false, error: e.message };
+        });
+      }
+      function checkDrand() { return fetchDrandSample(); }
 
       /* ---------- state ---------- */
       var board = {};       // sourceId -> {state, detail}
@@ -530,6 +612,14 @@
             '<p class="basis">' + s.basis + '</p>' +
             '<p class="meta">' + esc(b.detail) + '<br><b>' + s.endpoint + '</b></p></div>';
         });
+        /* DRAND control card — non-quantum, never in Stouffer */
+        var d = board.drand || { state: "unknown", detail: "Not checked yet this session." };
+        var dDot = d.state === "live" ? "live" : d.state === "stale" ? "stale" : (d.state === "down" ? "down" : (d.state === "blocked" ? "blocked" : ""));
+        var dLabel = { live: "Live", stale: "Stale", down: "Down", key: "Key needed", blocked: "Blocked here", unknown: "Unchecked", checking: "Checking…" }[d.state] || d.state;
+        html += '<div class="src"><div class="top"><span class="dot ' + dDot + '"></span>' +
+          '<span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span><span class="status">' + dLabel + '</span></div>' +
+          '<p class="basis">Distributed BLS threshold beacon — a fresh signed round roughly every 30 seconds, chained via previous_signature. Not quantum and not a QRNG: shown for contrast only, and never entered into the Stouffer combination. If the quantum sources deviate together and DRAND does not, that strengthens a coherence claim; if all move together, it points at a shared artefact.</p>' +
+          '<p class="meta">' + esc(d.detail) + '<br><b>' + DRAND.endpoint + '</b></p></div>';
         /* GCP 2.0 readout card */
         var g = board.gcp || { state: "unknown", detail: "Not checked yet this session." };
         var gDot = g.state === "live" ? "live" : (g.state === "down" ? "down" : (g.state === "key" ? "key" : (g.state === "blocked" ? "blocked" : "")));
@@ -641,7 +731,8 @@
             res.stale = ageMs > 10 * 60 * 1000;
             res.fresh = !res.stale && !res.dup;
             var detail = "Sample " + fmtTime(res.sampleTime) + " (" + ageText(res.sampleTime) + ") · " + res.ref + " · z " + fmtZ(stats.z) +
-              (res.via && res.via !== "direct" ? " · fetched via " + res.via : "");
+              (res.via && res.via !== "direct" ? " · fetched via " + res.via : "") +
+              (s.id === "lfdr" ? " · relay-only (direct CORS-blocked by lfdr.de)" : "");
             if (res.dup) { setBoard(s.id, "stale", detail + " · duplicate pulse"); }
             else if (res.stale) { setBoard(s.id, "stale", detail + " · stale — excluded from combination"); }
             else { setBoard(s.id, "live", detail); }
@@ -649,6 +740,11 @@
             return { source: s, ok: true, res: res };
           });
         }).catch(function (e) {
+          if (s.id === "lfdr") {
+            var lfdrDetail = "Blocked / relay-only · " + fmtTime(new Date()) + " — LfDR is relay-only by design (direct CORS-blocked by lfdr.de), and every relay route failed: " + e.message + ". No draw was received, so none is shown or scored. Try Test connections again, or the standalone copy in a full browser.";
+            setBoard(s.id, "blocked", lfdrDetail);
+            return { source: s, ok: false, blocked: true, error: "LfDR relay-only — all relay routes failed, no draw received. " + e.message };
+          }
           if (isNetBlock(e.message)) {
             var detail = s.id === "anu"
               ? "No reply arrived · " + fmtTime(new Date()) + " — either this view blocked the request, or ANU rejected the key (its rejection carries no CORS headers, so the browser reports both the same way). If NIST and CURBy load, suspect the key; if nothing loads, it is this view."
@@ -677,8 +773,10 @@
         var key = $("anuKey").value.trim();
         var startedAt = new Date();
         var promises = SOURCES.map(function (s) { return fetchSource(s, key); });
-        return Promise.all(promises).then(function (results) {
-          return { kind: kind, at: startedAt, results: results };
+        promises.push(fetchDrandSample());
+        return Promise.all(promises).then(function (all) {
+          var drand = all.pop();
+          return { kind: kind, at: startedAt, results: all, drand: drand };
         });
       }
 
@@ -726,10 +824,35 @@
             (r.res.via && r.res.via !== "direct" ? '<br>Route <b>' + esc(r.res.via) + '</b> — the relay returned the source\'s response verbatim; the hash above is how you verify the bytes against the source.' : '') +
             (r.res.note ? '<br>' + esc(r.res.note) : '') + '</p></div>';
         });
+        /* DRAND control card — rendered with the draw for contrast, never scored into Stouffer */
+        if (draw.drand) {
+          var dcid = containerId + "-bits-drand";
+          if (!draw.drand.ok) {
+            html += '<div class="draw"><div class="top"><span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span>' +
+              '<span class="tag ' + (draw.drand.blocked ? "warn" : "bad") + '">' + (draw.drand.blocked ? "Blocked in this view" : "Down") + '</span></div>' +
+              '<p style="margin-top:10px; color:var(--ink-soft); font-size:.92rem;">' + esc(draw.drand.error) + '</p>' +
+              '<p class="foot">Control only — no DRAND round scored. DRAND never contributes to the Stouffer combination.</p></div>';
+          } else {
+            var dr = draw.drand.res, dst = dr.stats;
+            html += '<div class="draw"><div class="top"><span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span><span class="tag warn">Control — excluded from Stouffer</span></div>' +
+              '<div class="stats">' +
+              '<div class="stat"><div class="v">' + fmtZ(dst.z) + '</div><div class="k">bit-balance z</div></div>' +
+              '<div class="stat"><div class="v">' + fmtP(dst.p) + '</div><div class="k">two-sided p</div></div>' +
+              '<div class="stat"><div class="v">' + dst.ones + '/' + dst.n + '</div><div class="k">ones / bits</div></div>' +
+              '<div class="stat"><div class="v">' + fmtZ(dst.runsZ) + '</div><div class="k">runs z</div></div>' +
+              '</div>' +
+              '<canvas class="bits" id="' + dcid + '" aria-label="Bit map of the DRAND control sample: each cell is one bit"></canvas>' +
+              '<p class="foot">Sample time <b>' + fmtTime(dr.sampleTime) + '</b> (' + ageText(dr.sampleTime) + ') · ' + esc(dr.ref) +
+              '<br>SHA-256 <b>' + esc(dr.hash.slice(0, 32)) + '…</b>' +
+              (dr.via && dr.via !== "direct" ? '<br>Route <b>' + esc(dr.via) + '</b>' : '') +
+              '<br>' + esc(dr.note) + '</p></div>';
+          }
+        }
         $(containerId).innerHTML = html;
         draw.results.forEach(function (r, i) {
           if (r.ok) { var c = $(containerId + "-bits-" + i); if (c) drawBits(c, r.res.bytes); }
         });
+        if (draw.drand && draw.drand.ok) { var dc = $(containerId + "-bits-drand"); if (dc) drawBits(dc, draw.drand.res.bytes); }
       }
 
       function bandText(Z) {
@@ -759,16 +882,36 @@
         } else {
           fieldLine = "Only one fresh source in this window, so coherence — which is by definition a cross-source property — cannot be read yet. Add the ANU key or wait for the next NIST pulse to widen the window.";
         }
+        var drandLine = "";
+        var drandRow = "";
+        if (focus.drand && focus.drand.ok) {
+          var dz = focus.drand.res.stats.z;
+          drandRow = '<span>DRAND control z (non-quantum, excluded)&nbsp; <b>' + fmtZ(dz) + ' · ' + esc(focus.drand.res.ref) + '</b></span>';
+          if (Math.abs(ff.Z) >= 1.96 && Math.abs(dz) < 1.96) {
+            drandLine = "Control contrast: the quantum sources deviate together (Stouffer Z " + fmtZ(ff.Z) + ") while the non-quantum DRAND control does not (z " + fmtZ(dz) + ") — that contrast strengthens a coherence claim, because a shared timing or scoring artefact would be expected to move the control too.";
+          } else if (Math.abs(ff.Z) >= 1.96 && Math.abs(dz) >= 1.96 && ((ff.Z > 0) === (dz > 0))) {
+            drandLine = "Control contrast — caution: the quantum sources and the non-quantum DRAND control all move together in the same direction (DRAND z " + fmtZ(dz) + "). That pattern points at a shared artefact rather than a quantum-only coherence signal, so this window should be weighted accordingly.";
+          } else if (Math.abs(dz) >= 1.96 && Math.abs(ff.Z) < 1.96) {
+            drandLine = "Control contrast: DRAND alone deviates (z " + fmtZ(dz) + ") while the quantum combination does not — the control is doing its job, flagging movement that is not a cross-quantum coherence event.";
+          } else {
+            drandLine = "Control contrast: DRAND (z " + fmtZ(dz) + ") and the quantum combination are both within ordinary fluctuation in this window — no contrast signal either way.";
+          }
+        } else {
+          drandRow = '<span>DRAND control z (non-quantum, excluded)&nbsp; <b>no control round in focus draw</b></span>';
+          drandLine = "Control contrast unavailable — no DRAND round was received in the focus draw, so no contrast reading is claimed.";
+        }
         panel.innerHTML =
           '<div class="verdict"><div class="bigz"><div class="z mono">' + fmtZ(ff.Z) + '</div><div class="k">Stouffer Z · focus</div>' +
           '<div class="gauge"><div class="band" style="left:25.5%; width:49%;"></div><div class="zero"></div><div class="marker" style="left:' + pct + '%;"></div></div>' +
           '<div class="gauge-scale"><span>−4</span><span>−1.96</span><span>0</span><span>+1.96</span><span>+4</span></div></div>' +
           '<div><p class="reading">Across <b>' + ff.k + ' fresh source' + (ff.k === 1 ? "" : "s") + '</b> (' + ff.used.join(", ") + '), the focus draw shows <b>' + bandText(ff.Z) + '</b>, toward ' + dir + '. Direction agreement: <b>' + ff.agreement + '</b>.</p>' +
           '<p class="field">' + fieldLine + '</p>' +
+          '<p class="field">' + drandLine + '</p>' +
           '<div class="rows">' +
           '<span>Baseline Stouffer Z&nbsp; <b>' + (bf.Z == null ? "not computable (no fresh source)" : fmtZ(bf.Z) + " over " + bf.k + " source" + (bf.k === 1 ? "" : "s")) + '</b></span>' +
           '<span>Alignment shift (focus − baseline)&nbsp; <b>' + (shift == null ? "—" : fmtZ(shift)) + '</b></span>' +
-          '<span>Excluded from combination&nbsp; <b>' + (ff.excluded.length ? ff.excluded.join(" · ") : "none") + '</b></span>' +
+          drandRow +
+          '<span>Excluded from combination&nbsp; <b>' + ((ff.excluded.length ? ff.excluded.join(" · ") + " · " : "") + "DRAND (control, by design) · GCP 2.0 (readout, by design)") + '</b></span>' +
           '<span id="nistNext"></span>' +
           '</div></div></div>';
         var nistRes = null;
@@ -825,16 +968,19 @@
         say("Contacting every source…");
         var key = $("anuKey").value.trim();
         var ps = SOURCES.map(function (s) { return fetchSource(s, key); });
+        ps.push(checkDrand());
         ps.push(checkGcp());
         Promise.all(ps).then(function () {
           var live = SOURCES.filter(function (s) { return board[s.id] && board[s.id].state === "live"; }).length;
           var stale = SOURCES.filter(function (s) { return board[s.id] && board[s.id].state === "stale"; }).length;
           var blocked = SOURCES.filter(function (s) { return board[s.id] && board[s.id].state === "blocked"; }).length;
+          var drandLive = board.drand && board.drand.state === "live";
           var msg = "Connection test complete — " + live + " of " + SOURCES.length + " draw sources live" +
             (stale ? ", " + stale + " reachable but stale" : "") +
-            (blocked ? ", " + blocked + " blocked by this view" : "") + ".";
+            (blocked ? ", " + blocked + " blocked by this view" : "") +
+            (drandLive ? ", DRAND control live" : ", DRAND control not live") + ".";
           if (blocked && live === 0 && stale === 0) {
-            msg += " Every route to every source was refused before any reply arrived. That is this viewing environment blocking cross-origin requests — not four laboratories going down at once (NIST and CURBy were verified live from outside this view today). Relays cannot help: they are cross-origin too. Use the standalone copy in the Session panel — the same checker, opened as a file in your browser, where these requests are allowed.";
+            msg += " Every route to every source was refused before any reply arrived. That is this viewing environment blocking cross-origin requests — not the laboratories going down at once (NIST and CURBy were verified live from outside this view today). Relays cannot help from inside a fully blocked view: they are cross-origin too. Use the standalone copy in the Session panel — the same checker, opened as a file in your browser, where these requests are allowed.";
           } else if (live === 0 && stale === 0) {
             msg += " The per-source cards name the route that answered or the exact error on every route.";
           }
