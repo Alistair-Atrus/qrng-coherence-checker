@@ -11,8 +11,9 @@ Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-
 | NIST Randomness Beacon | Public signed 512-bit pulse every 60 seconds, chain 2 | No | Live, fresh, CORS `*` |
 | CURBy — CU Randomness Beacon | Entangled photon pairs, Bell-test certified (Twine), 512 bits per round | No | API live, latest round stale: round 28297, 2025-08-22. Flagged stale and excluded from fresh draws. |
 | ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | Yes, free | Key-gated. Free tier: 100 requests per calendar month, no AWS account required. |
-| QRNG@ANU — legacy | Original unkeyed ANU vacuum-fluctuation API | No | Being scaled back and retired by ANU; often unreachable. Included as a legacy check, not relied on. |
-| GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. |
+| GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token, optional | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. Not needed for QRNG draws. |
+
+Legacy QRNG@ANU was removed in v0.1.1. ANU retired that old unkeyed endpoint; it timed out on every check.
 
 A labelled local control using `crypto.getRandomValues()` is available for comparison. It is explicitly not quantum.
 
@@ -38,9 +39,13 @@ If direct, allorigins, and codetabs routes all fail identically for every source
 3. Paste it into the **ANU Quantum Numbers** key field in the checker. It is stored only in your browser (localStorage), and is never sent anywhere except to ANU. It unlocks ANU only.
 4. Do not paste the ANU key into the GCP field, and do not paste any key in chat or in the repo.
 
-## GCP token setup
+## GCP token setup — optional, not needed for draws
 
-GCP 2.0 needs a separate token of its own, from gcp2.net. It is not the ANU key. Paste it into the separate **GCP 2.0 token** field. Without it, GCP reports token-gated, with the exact case stated.
+No, the GCP 2.0 token is not needed. The checker draws and scores coherence from NIST and ANU alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
+
+If you want that card anyway, there is nothing to sign up for and no personal GCP token to create. The token is a single public shared Bearer token that gcp2.net itself publishes for its own live page, in `https://gcp2.net/js/data/api_token.js`. Open that file, copy the Bearer token shown there, and paste it into the separate **GCP 2.0 token** field. It is not the ANU key, and the ANU key will not unlock GCP.
+
+Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors ("Too Many Attempts"), and `gcp2.net/api/getcurrentnetvar` timed out from here and was refused on every route in the checker, so even with the token pasted GCP may still show Blocked here. That does not affect NIST or ANU draws.
 
 ## Files
 
@@ -58,4 +63,4 @@ GCP 2.0 needs a separate token of its own, from gcp2.net. It is not the ANU key.
 
 ## Version
 
-v0.1.0 — first publish, 2026-11-26. See `CHANGELOG.md`.
+v0.1.1 — 2026-11-26. See `CHANGELOG.md`.
