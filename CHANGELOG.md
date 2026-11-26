@@ -4,6 +4,12 @@
 
 - None.
 
+## v0.1.1 — 2026-11-26
+
+- Removed legacy QRNG@ANU (QRNG@ANU) entirely: no source card, no fetch during baseline/focus draws or Test connections, no footer link. ANU retired that old unkeyed endpoint; it timed out on every check.
+- Board now shows NIST, CURBy, ANU Quantum Numbers, and the GCP 2.0 readout card only.
+- README: GCP 2.0 token clarified as optional, not needed for draws; the token is gcp2.net's own public shared Bearer token from `/js/data/api_token.js`, no signup, rate-limited, and the endpoint was refused/timed out on 2026-11-26 even with a token.
+
 ## v0.1.0 — 2026-11-26
 
 First publish.
