@@ -1,0 +1,20 @@
+# Changelog
+
+## Unreleased
+
+- None.
+
+## v0.1.0 — 2026-11-26
+
+First publish.
+
+- Standalone multi-source QRNG coherence checker, single-file `index.html`.
+- Live sources: NIST Randomness Beacon (chain 2, 512-bit pulse/min), CURBy (Bell-test, 512 bits/round), ANU Quantum Numbers (vacuum fluctuations, key-gated), legacy QRNG@ANU, plus a GCP 2.0 netvar coherence card.
+- Baseline → focus protocol, per-source bit-balance z-score, p-value, runs test, bit map, SHA-256 provenance, Stouffer Z across fresh sources, focus-minus-baseline alignment, session log and trend chart.
+- No simulated quantum data; down, stale, and key-gated sources are flagged and excluded by name.
+- Multi-route fetching: direct, then allorigins, then codetabs, with the serving route named on source and sample cards.
+- New "Blocked here" status, distinct from Down, when every route is refused before any reply arrives — the embedded artifact view blocks cross-origin egress.
+- "Download standalone copy (.html)" button, to open the checker as a file in Edge/Chrome where fetches run directly.
+- ANU and GCP keys separated: ANU field unlocks ANU only, GCP 2.0 has its own token field with rejected/expired-token messages.
+- CURBy latest round flagged stale (round 28297, 2025-08-22) at last check.
+- ANU free-tier key obtained 2026-11-26: FREE_qrng-key_1795703791, Plan FREE, Status ACTIVE, 100 requests per calendar month, no AWS, no billing. Key value is not in this repo.
