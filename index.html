@@ -212,9 +212,9 @@
             <p class="hint">Labels the session and the log. It is never sent to any source — the sources return the same kind of draw for everyone; what differs is your baseline against your focus.</p>
           </div>
           <div class="field">
-            <label for="anuKey">ANU Quantum Numbers API key <span style="color:var(--ink-faint); font-weight:400;">(optional — unlocks ANU only)</span></label>
+            <label for="anuKey">ANU Quantum Numbers API key <span style="color:var(--ink-faint); font-weight:400;">(optional — Worker draws without it; fallback only)</span></label>
             <input type="password" id="anuKey" placeholder="Paste key from quantumnumbers.anu.edu.au" autocomplete="off" />
-            <p class="hint">Sent only to ANU, only when you draw, and held in this page's memory — closing the page discards it. Free tier: 100 requests per calendar month. Without a key, ANU is skipped and reported as key-gated, not replaced. <strong>This key unlocks ANU only — it does not unlock GCP 2.0, which has its own separate token below.</strong></p>
+            <p class="hint">Optional now — ANU draws via its Worker proxy without any key pasted: the Worker holds the ANU key as a Cloudflare secret, never in this page. Paste a key only as a fallback for if the Worker is down: it is then sent only to ANU, only when you draw, and held in this page's memory — closing the page discards it. Pasting a key does not raise ANU's free-tier limit of 100 requests per calendar month. The checker works with no key pasted at all when the Worker is live; only if both the Worker and the direct fallback fail is ANU shown Down/Blocked, never faked. <strong>This key is for ANU only — it does not unlock GCP 2.0, which has its own separate token below.</strong></p>
           </div>
           <div class="field">
             <label for="gcpToken">GCP 2.0 access token <span style="color:var(--ink-faint); font-weight:400;">(optional — separate from ANU; unlocks the netvar readout only)</span></label>
@@ -284,11 +284,12 @@
           <p><b>The statistic.</b> For a fair source, half the bits are 1. The z-score measures how far a sample sits from that half, in standard deviations. |z| under ~1 is ordinary fluctuation; past 1.96 is the conventional p &lt; .05 line; past 2.58, p &lt; .01. With 512 bits, a real effect of a few parts in ten thousand — the scale reported by field-consciousness work — is far below what one draw can resolve. That is why the checker combines sources and accumulates a session trend instead of pronouncing on a single draw.</p>
           <p><b>Coherence.</b> Stouffer's method adds the per-source z-scores and divides by √k. Independent sources drifting randomly cancel out; sources deviating together, same direction, same window, reinforce. That reinforcement — not any single source's excursion — is what this page calls coherence.</p>
           <p><b>Alignment.</b> Your baseline is the field readout taken before focus, under the same protocol. The shift from baseline to focus, repeated across sessions, is the alignment measure. A single positive shift is a data point; a consistent direction across many checks is a pattern.</p>
-          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU with a key, and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. When a sample predates your draw, it is flagged stale and excluded from the combination — for NQSN, any pulse older than 2 minutes at fetch time is stale.</p>
+          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU via its Worker route with no key pasted (a pasted key is only a direct fallback), and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. When a sample predates your draw, it is flagged stale and excluded from the combination — for NQSN, any pulse older than 2 minutes at fetch time is stale.</p>
           <p><b>Provenance.</b> Every sample card carries its source timestamp and the SHA-256 hash of the exact raw bytes scored, so any draw can be re-fetched from the source and verified byte for byte.</p>
-          <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. Keyed requests are the exception: ANU and a GCP token are fetched direct only, because a relay cannot forward a key or an Authorization header. LfDR is the exception: its Worker proxy route is tried first, as described under “LfDR, via Worker” below.</p>
+          <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. A GCP token is fetched direct only, because a relay cannot forward an Authorization header. ANU, LfDR and NQSN are the exceptions: their Worker proxy routes are tried first, as described below — for ANU, the pasted-key direct fetch to ANU is the fallback after the Worker.</p>
           <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. A “Blocked here” card is never evidence against a source.</p>
-          <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) unlocks ANU's on-demand draws and nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
+          <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) is now only an optional fallback for ANU's on-demand draws — the Worker route needs no pasted key — and it unlocks nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
+          <p><b>ANU, via Worker.</b> ANU Quantum Numbers serves quantum vacuum fluctuations from Canberra, on demand, 64 bytes per draw. The checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every ANU card and sample — parsing the same <span class="mono">{success:true, data:[64 uint8]}</span> shape as a direct draw. The Worker holds the ANU key as a Cloudflare secret, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live. If the Worker returns an error (including 500 “ANU key not configured” or 502), the checker falls through to the direct route instead of failing the draw: a pasted key, if you have entered one, is sent only to <span class="mono">api.quantumnumbers.anu.edu.au</span> as before, and pasting one does not raise ANU's 100-requests/month free-tier quota. Only if both routes fail is ANU shown Down/Blocked, never faked.</p>
           <p><b>LfDR, via Worker.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore tries its Cloudflare Worker proxy first — labelled “via Worker” on every LfDR card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs) if the Worker fails. The Worker and a relay return the source's response verbatim — neither can create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every route fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>NQSN Beacon, via Worker.</b> The NQSN Beacon (Singapore), operated by NQSN / Centre for Quantum Technologies, NUS, publishes NIST Beacon 2.0 pulses from S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG — chain 1, 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. Its endpoint sends no CORS header, so the checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every NQSN card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the Stouffer combination, never trusted silently. If every route fails, NQSN is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
@@ -300,8 +301,8 @@
         <a href="https://lfdr.de" target="_blank" rel="noopener">LfDR.de — Quantis QRNG</a> ·
         <a href="https://quantum-entropy.sg/beacon/2.0/pulse/last/" target="_blank" rel="noopener">NQSN Beacon — Singapore</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.3.0
-        <br />v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.3.1
+        <br />v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
       </footer>
     </div>
     <script>
@@ -386,8 +387,10 @@
          relays that return the source's response body verbatim. The route that
          served a sample is recorded on its card, and the SHA-256 of the exact bytes
          scored is how the sample is verified against the source. A relay never
-         alters, generates, or substitutes bits. Key-gated ANU is direct-only:
-         relays cannot forward the API key header. */
+         alters, generates, or substitutes bits. ANU is Worker-first (its key
+         lives as a Cloudflare secret, server-side only); its pasted-key direct
+         fetch is the fallback after the Worker — relays are never used for ANU,
+         because they cannot forward the API key header. */
       var RELAYS = [
         { name: "relay · allorigins", build: function (u) { return "https://api.allorigins.win/raw?url=" + encodeURIComponent(u); } },
         { name: "relay · codetabs", build: function (u) { return "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u); } }
@@ -415,6 +418,8 @@
          ({pulseIndex, timeStamp, localRandomValue}); the direct and relay
          routes return the full NIST Beacon 2.0 pulse — both parse to the same
          localRandomValue / pulseIndex / timeStamp fields. */
+      var ANU_WORKER_URL = "https://anu-qrng-proxy.alistairatrus.workers.dev/anu";
+      var ANU_URL = "https://api.quantumnumbers.anu.edu.au/?length=64&type=uint8";
       var NQSN_WORKER_URL = "https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn";
       var NQSN_URL = "https://quantum-entropy.sg/beacon/2.0/pulse/last/";
       function routesForNqsn(url, directMs, relayMs) {
@@ -457,26 +462,52 @@
       var SOURCES = [
         {
           id: "anu", name: "ANU Quantum Numbers", short: "ANU",
-          basis: "Quantum fluctuations of the vacuum, measured live in Canberra — a fresh, private, on-demand sample per request. Key-gated.",
+          basis: "Quantum fluctuations of the vacuum, measured live in Canberra — a fresh, private, on-demand sample per request. Fetched via Worker first: the Worker holds the ANU key as a Cloudflare secret server-side, so no key needs to be pasted. Falls back to the direct fetch with your pasted key (if any) if the Worker fails.",
           endpoint: "api.quantumnumbers.anu.edu.au",
-          needsKey: true,
-          fetch: function (key) {
-            return fetchT("https://api.quantumnumbers.anu.edu.au/?length=64&type=uint8",
-              { headers: { "x-api-key": key } }, 20000)
+          fetch: function (key, onRoute) {
+            var workerErr = null;
+            if (onRoute) onRoute("via Worker");
+            return fetchT(ANU_WORKER_URL, {}, 20000)
               .then(function (r) {
-                if (r.status === 403 || r.status === 401) throw new Error("key rejected (HTTP " + r.status + ") — check the key, or the free month's 100 requests may be used up");
-                if (!r.ok) throw new Error("HTTP " + r.status);
+                if (!r.ok) {
+                  return r.text().then(function (t) {
+                    var msg = "HTTP " + r.status;
+                    try { var ej = JSON.parse(t); if (ej && ej.error) msg += " — " + ej.error; } catch (e) {}
+                    throw new Error(msg);
+                  });
+                }
                 return r.json();
               })
               .then(function (j) {
-                if (!j || j.success !== true || !j.data) throw new Error("ANU returned no data");
-                return { bytes: new Uint8Array(j.data), sampleTime: new Date(), ref: "on-demand draw", via: "direct", note: "" };
+                if (!j || j.success !== true || !j.data) throw new Error("ANU Worker returned no data");
+                if (!Array.isArray(j.data) || j.data.length !== 64) throw new Error("ANU Worker returned " + (j.data && j.data.length != null ? j.data.length : 0) + " values, expected exactly 64");
+                for (var i = 0; i < j.data.length; i++) {
+                  if (typeof j.data[i] !== "number" || j.data[i] < 0 || j.data[i] > 255 || Math.floor(j.data[i]) !== j.data[i]) throw new Error("ANU Worker returned a non-uint8 value");
+                }
+                return { bytes: new Uint8Array(j.data), sampleTime: new Date(), ref: "on-demand draw", via: "via Worker", note: "Via Worker — the Worker proxy fetched this draw from ANU server-side using the key held as a Cloudflare secret (never in this page) and returned it verbatim. The hash verifies the bytes." };
               })
               .catch(function (e) {
-                if (e && /failed to fetch|networkerror|load failed/i.test(e.message)) {
-                  throw new Error("the browser blocked the request before a usable reply arrived. ANU is fetched direct-only (relays cannot forward your key) — and if a key is rejected, ANU's gateway can answer without CORS headers, which the browser reports the same way. Verify the key at quantumnumbers.anu.edu.au, then retry.");
+                workerErr = e;
+                if (!key) {
+                  throw new Error("ANU via Worker failed (" + e.message + ") and no pasted key is available for the direct fallback — no draw was received, so none is shown or scored.");
                 }
-                throw e;
+                if (onRoute) onRoute("direct");
+                return fetchT(ANU_URL, { headers: { "x-api-key": key } }, 20000)
+                  .then(function (r) {
+                    if (r.status === 403 || r.status === 401) throw new Error("key rejected (HTTP " + r.status + ") — check the key, or the free month's 100 requests may be used up");
+                    if (!r.ok) throw new Error("HTTP " + r.status);
+                    return r.json();
+                  })
+                  .then(function (j) {
+                    if (!j || j.success !== true || !j.data) throw new Error("ANU returned no data");
+                    return { bytes: new Uint8Array(j.data), sampleTime: new Date(), ref: "on-demand draw", via: "direct", note: "Via Worker failed (" + workerErr.message + ") — this draw came via the direct fallback using your pasted key, sent only to ANU." };
+                  })
+                  .catch(function (directErr) {
+                    if (directErr && /failed to fetch|networkerror|load failed/i.test(directErr.message)) {
+                      throw new Error("ANU via Worker failed (" + workerErr.message + ") · direct fallback — the browser blocked the request before a usable reply arrived. ANU direct is fetched direct-only (relays cannot forward your key) — and if a key is rejected, ANU's gateway can answer without CORS headers, which the browser reports the same way. Verify the key at quantumnumbers.anu.edu.au, then retry.");
+                    }
+                    throw new Error("ANU via Worker failed (" + workerErr.message + ") · direct fallback failed (" + directErr.message + ")");
+                  });
               });
           }
         },
@@ -742,10 +773,14 @@
             setBoard(s.id, "blocked", nqsnDetail);
             return { source: s, ok: false, blocked: true, error: "NQSN blocked / relay-only — all routes failed (via Worker, direct, relays), no pulse received. " + e.message };
           }
+          if (s.id === "anu") {
+            var anuBlocked = isNetBlock(e.message);
+            var anuDetail = (anuBlocked ? "Blocked here · " : "Down · ") + fmtTime(new Date()) + " — every route to ANU failed — via Worker first, then the direct fallback" + (key ? " with your pasted key" : " (no pasted key was available for the fallback)") + ": " + e.message + ". No draw was received, so none is shown or scored. Try Test connections again, or the standalone copy in a full browser.";
+            setBoard(s.id, anuBlocked ? "blocked" : "down", anuDetail);
+            return { source: s, ok: false, blocked: anuBlocked, error: "ANU — all routes failed (via Worker first, then direct fallback), no draw received. " + e.message };
+          }
           if (isNetBlock(e.message)) {
-            var detail = s.id === "anu"
-              ? "No reply arrived · " + fmtTime(new Date()) + " — either this view blocked the request, or ANU rejected the key (its rejection carries no CORS headers, so the browser reports both the same way). If the other sources load, suspect the key; if nothing loads, it is this view."
-              : "Every route refused before a reply arrived · " + fmtTime(new Date()) + " — this view is blocking cross-origin requests. That says nothing about the source itself; it is not evidence the source is down. Use the standalone copy in Session to reach it.";
+            var detail = "Every route refused before a reply arrived · " + fmtTime(new Date()) + " — this view is blocking cross-origin requests. That says nothing about the source itself; it is not evidence the source is down. Use the standalone copy in Session to reach it.";
             setBoard(s.id, "blocked", detail);
             return { source: s, ok: false, blocked: true, error: e.message };
           }
@@ -865,7 +900,7 @@
         } else if (ff.k >= 2) {
           fieldLine = "The fresh sources do not reinforce each other in this window — their deviations cancel rather than compound, which under Stouffer is what an uncoupled field looks like. Recorded as a data point in the trend, not a failure.";
         } else {
-          fieldLine = "Only one fresh source in this window, so coherence — which is by definition a cross-source property — cannot be read yet. Add the ANU key to widen the window.";
+          fieldLine = "Only one fresh source in this window, so coherence — which is by definition a cross-source property — cannot be read yet. Draw again when more sources are fresh to widen the window.";
         }
         var drandLine = "";
         var drandRow = "";
