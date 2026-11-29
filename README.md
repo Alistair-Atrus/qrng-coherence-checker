@@ -8,7 +8,7 @@ Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-
 
 | Source | What it is | Key needed | Status, 2026-11-26 |
 |---|---|---|---|
-| ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | Yes, free | Key-gated. Free tier: 100 requests per calendar month, no AWS account required. |
+| ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | No — optional fallback | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://anu-qrng-proxy.alistairatrus.workers.dev/anu`, CORS open, fixed ANU upstream, ANU key held as a Cloudflare secret, draw validated as success:true + 64 uint8 values), labelled "via Worker". No key needs pasting when the Worker is live. A pasted key still works as a direct fallback if the Worker is down. Free tier: 100 requests per calendar month, no AWS account required — the Worker does not raise that quota. |
 | LfDR.de | ID Quantique Quantis hardware, Germany — on-demand photon-detection draws, 64 bytes HEX per draw | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr`, CORS open, fixed LfDR upstream, qrn validated as 128 hex chars), labelled "via Worker". Direct fetch is CORS-blocked (ACAO: lfdr.de only), so direct and the public relays (allorigins, codetabs) are fallbacks after the Worker. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | NQSN Beacon (Singapore) | NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute — S-Fifteen vacuum-fluctuation QRNGs, run by NQSN / Centre for Quantum Technologies, NUS | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn`, CORS open, fixed NQSN upstream, pulse validated as integer pulseIndex + 128-hex localRandomValue), labelled "via Worker". Direct fetch and the public relays (allorigins, codetabs) are fallbacks after the Worker. **A beacon, not on-demand per user — everyone gets the same pulse for that minute.** Pulses older than 2 minutes are flagged stale and excluded from Stouffer, never trusted silently. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | DRAND — control | Distributed BLS threshold beacon, api.drand.sh/public/latest, signed, fresh ~30s rounds | No | Live, CORS open. **Non-quantum control, not a QRNG.** Scored for z only, never entered into Stouffer. Contrast: quantum sources together + DRAND flat strengthens a coherence claim; all moving together points at a shared artefact. |
@@ -35,7 +35,11 @@ Every reading shows provenance: source, time, status, route, raw hash. If a sour
 
 If direct, allorigins, and codetabs routes all fail identically for every source at the same time, the checker reports **Blocked here**, not Down. That means the viewing environment is refusing cross-origin requests entirely. The embedded Muse artifact view does this. Use the **Download standalone copy (.html)** button in the Session panel, save the file, and open it in Edge or Chrome, where the same fetches run directly from the browser.
 
-## ANU key setup
+## ANU key setup — optional now
+
+Since v0.3.1 the checker draws from ANU via a Cloudflare Worker proxy first, and no key needs pasting. The ANU key is held as a Cloudflare secret on the Worker's side, never in the repo or the browser.
+
+Pasting a key is still supported as a fallback if the Worker is down:
 
 1. Sign up at https://quantumnumbers.anu.edu.au/ — free tier, 100 requests per calendar month, no AWS account required.
 2. Copy the free API key from the API Keys page.
@@ -64,4 +68,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.3.0 — 2026-11-29. See `CHANGELOG.md`.
+v0.3.1 — 2026-11-29. See `CHANGELOG.md`.
