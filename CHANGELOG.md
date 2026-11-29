@@ -4,6 +4,12 @@
 
 - None.
 
+## v0.3.1 — 2026-11-29
+
+- ANU Quantum Numbers now fetches first via a Cloudflare Worker proxy the owner controls: `https://anu-qrng-proxy.alistairatrus.workers.dev/anu` (fixed ANU upstream, serves only /anu, CORS open, ANU key held as a Cloudflare secret, draw validated as success:true + 64 uint8 values). Live-verified 2026-11-29: success:true, exactly 64 numbers 0–255, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker".
+- No key needs pasting when the Worker is live. The existing pasted-key direct fetch to `api.quantumnumbers.anu.edu.au` remains as the fallback after the Worker; if the Worker errors (including 500 "ANU key not configured" or 502), the checker falls through to it, and only if both routes fail does ANU show Down/Blocked, never faked.
+- The ANU key is optional now and fallback-only; it is sent only to ANU, and using the Worker does not raise ANU's 100-requests/month free-tier quota.
+
 ## v0.3.0 — 2026-11-29
 
 - Added NQSN Beacon (Singapore) as a third live quantum source: NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute, public, no key. Hardware: S-Fifteen vacuum-fluctuation QRNGs, run by NQSN / Centre for Quantum Technologies, NUS.
