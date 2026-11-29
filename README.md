@@ -10,6 +10,7 @@ Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-
 |---|---|---|---|
 | ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | Yes, free | Key-gated. Free tier: 100 requests per calendar month, no AWS account required. |
 | LfDR.de | ID Quantique Quantis hardware, Germany — on-demand photon-detection draws, 64 bytes HEX per draw | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr`, CORS open, fixed LfDR upstream, qrn validated as 128 hex chars), labelled "via Worker". Direct fetch is CORS-blocked (ACAO: lfdr.de only), so direct and the public relays (allorigins, codetabs) are fallbacks after the Worker. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
+| NQSN Beacon (Singapore) | NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute — S-Fifteen vacuum-fluctuation QRNGs, run by NQSN / Centre for Quantum Technologies, NUS | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn`, CORS open, fixed NQSN upstream, pulse validated as integer pulseIndex + 128-hex localRandomValue), labelled "via Worker". Direct fetch and the public relays (allorigins, codetabs) are fallbacks after the Worker. **A beacon, not on-demand per user — everyone gets the same pulse for that minute.** Pulses older than 2 minutes are flagged stale and excluded from Stouffer, never trusted silently. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | DRAND — control | Distributed BLS threshold beacon, api.drand.sh/public/latest, signed, fresh ~30s rounds | No | Live, CORS open. **Non-quantum control, not a QRNG.** Scored for z only, never entered into Stouffer. Contrast: quantum sources together + DRAND flat strengthens a coherence claim; all moving together points at a shared artefact. |
 | GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token, optional | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. Not needed for QRNG draws. |
 
@@ -43,7 +44,7 @@ If direct, allorigins, and codetabs routes all fail identically for every source
 
 ## GCP token setup — optional, not needed for draws
 
-No, the GCP 2.0 token is not needed. The checker draws and scores coherence from ANU and LfDR alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
+No, the GCP 2.0 token is not needed. The checker draws and scores coherence from ANU, LfDR and NQSN alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
 
 If you want that card anyway, there is nothing to sign up for and no personal GCP token to create. The token is a single public shared Bearer token that gcp2.net itself publishes for its own live page, in `https://gcp2.net/js/data/api_token.js`. Open that file, copy the Bearer token shown there, and paste it into the separate **GCP 2.0 token** field. It is not the ANU key, and the ANU key will not unlock GCP.
 
@@ -63,4 +64,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.2.2 — 2026-11-28. See `CHANGELOG.md`.
+v0.3.0 — 2026-11-29. See `CHANGELOG.md`.
