@@ -286,10 +286,10 @@
           <p><b>Alignment.</b> Your baseline is the field readout taken before focus, under the same protocol. The shift from baseline to focus, repeated across sessions, is the alignment measure. A single positive shift is a data point; a consistent direction across many checks is a pattern.</p>
           <p><b>Cadence limits, stated plainly.</b> NIST publishes one 512-bit pulse per minute, shared by everyone — a focus draw inside the same minute as the baseline returns the identical pulse, and the checker flags it as a duplicate rather than counting it twice. CURBy's rounds are published as they are produced; when its latest round predates your draw, it is flagged stale and excluded from the combination. ANU with a key is the only source here that returns a fresh, private, on-demand sample per request.</p>
           <p><b>Provenance.</b> Every sample card carries its source timestamp and the SHA-256 hash of the exact raw bytes scored, so any draw can be re-fetched from the source and verified byte for byte.</p>
-          <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. Keyed requests are the exception: ANU and a GCP token are fetched direct only, because a relay cannot forward a key or an Authorization header.</p>
+          <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. Keyed requests are the exception: ANU and a GCP token are fetched direct only, because a relay cannot forward a key or an Authorization header. LfDR is the exception: its Worker proxy route is tried first, as described under “LfDR, via Worker” below.</p>
           <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. NIST and CURBy were verified live from outside this view on the day this was written; a “Blocked here” card is never evidence against a source.</p>
           <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) unlocks ANU's on-demand draws and nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
-          <p><b>LfDR, relay-only.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore fetches LfDR through its relay routes and labels the route on every LfDR card and sample. A relay returns the source's response verbatim — it cannot create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every relay fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
+          <p><b>LfDR, via Worker.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore tries its Cloudflare Worker proxy first — labelled “via Worker” on every LfDR card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs) if the Worker fails. The Worker and a relay return the source's response verbatim — neither can create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every route fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
         </div>
       </section>
@@ -300,7 +300,7 @@
         <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a> ·
         <a href="https://lfdr.de" target="_blank" rel="noopener">LfDR.de — Quantis QRNG</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a>
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.2.1
       </footer>
     </div>
     <script>
@@ -398,6 +398,17 @@
       ];
       function routesFor(url, directMs, relayMs) {
         var routes = [{ name: "direct", url: url, ms: directMs }];
+        RELAYS.forEach(function (r) { routes.push({ name: r.name, url: r.build(url), ms: relayMs }); });
+        return routes;
+      }
+      /* LfDR only: the Cloudflare Worker proxy is tried FIRST (labelled
+         "via Worker"), then the direct attempt where it already sat in the
+         route list (before the relays), then the public relays in their
+         existing order (allorigins, then codetabs) as fallback. */
+      var LFDR_WORKER_URL = "https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr";
+      function routesForLfdr(url, directMs, relayMs) {
+        var routes = [{ name: "via Worker", url: LFDR_WORKER_URL, ms: relayMs }];
+        routes.push({ name: "direct", url: url, ms: directMs });
         RELAYS.forEach(function (r) { routes.push({ name: r.name, url: r.build(url), ms: relayMs }); });
         return routes;
       }
@@ -515,11 +526,11 @@
         },
         {
           id: "lfdr", name: "LfDR — Quantis QRNG", short: "LfDR",
-          basis: "ID Quantique Quantis hardware, hosted by LfDR.de — a fresh, private, on-demand sample per request. No key. Relay-only in the browser: lfdr.de locks CORS to its own origin, so direct fetch is blocked by design and every sample arrives via a labelled relay route.",
+          basis: "ID Quantique Quantis hardware, hosted by LfDR.de — a fresh, private, on-demand sample per request. No key. Fetched via Worker first: lfdr.de locks CORS to its own origin, so direct fetch is blocked by design and every sample arrives via a labelled route — the Worker proxy first, then direct, then the public relays as fallback.",
           endpoint: "lfdr.de/qrng_api/qrng?length=64&format=HEX",
           relayOnly: true,
           fetch: function (key, onRoute) {
-            return fetchJsonRoutes(routesFor("https://lfdr.de/qrng_api/qrng?length=64&format=HEX", 15000, 20000), onRoute)
+            return fetchJsonRoutes(routesForLfdr("https://lfdr.de/qrng_api/qrng?length=64&format=HEX", 15000, 20000), onRoute)
               .then(function (got) {
                 var j = got.json;
                 if (!j || typeof j.qrn !== "string") throw new Error("LfDR returned no qrn value — no draw was received via " + got.via);
@@ -530,7 +541,7 @@
                   sampleTime: new Date(),
                   ref: "on-demand draw",
                   via: got.via,
-                  note: "Relay-only source — direct browser fetch is CORS-blocked by lfdr.de (Access-Control-Allow-Origin: https://lfdr.de only). Route shown above is the relay that returned this response verbatim; the hash verifies the bytes."
+                  note: got.via === "via Worker" ? "Via Worker — the Worker proxy fetched this draw from lfdr.de server-side and returned it verbatim; direct browser fetch is CORS-blocked by lfdr.de (Access-Control-Allow-Origin: https://lfdr.de only). The hash verifies the bytes." : "Relay-only source — direct browser fetch is CORS-blocked by lfdr.de (Access-Control-Allow-Origin: https://lfdr.de only). Route shown above is the relay that returned this response verbatim; the hash verifies the bytes."
                 };
               });
           }
@@ -731,8 +742,8 @@
             res.stale = ageMs > 10 * 60 * 1000;
             res.fresh = !res.stale && !res.dup;
             var detail = "Sample " + fmtTime(res.sampleTime) + " (" + ageText(res.sampleTime) + ") · " + res.ref + " · z " + fmtZ(stats.z) +
-              (res.via && res.via !== "direct" ? " · fetched via " + res.via : "") +
-              (s.id === "lfdr" ? " · relay-only (direct CORS-blocked by lfdr.de)" : "");
+              (res.via && res.via !== "direct" ? " · fetched " + (res.via.indexOf("via ") === 0 ? res.via : "via " + res.via) : "") +
+              (s.id === "lfdr" && res.via !== "via Worker" ? " · relay-only (direct CORS-blocked by lfdr.de)" : "");
             if (res.dup) { setBoard(s.id, "stale", detail + " · duplicate pulse"); }
             else if (res.stale) { setBoard(s.id, "stale", detail + " · stale — excluded from combination"); }
             else { setBoard(s.id, "live", detail); }
@@ -741,9 +752,9 @@
           });
         }).catch(function (e) {
           if (s.id === "lfdr") {
-            var lfdrDetail = "Blocked / relay-only · " + fmtTime(new Date()) + " — LfDR is relay-only by design (direct CORS-blocked by lfdr.de), and every relay route failed: " + e.message + ". No draw was received, so none is shown or scored. Try Test connections again, or the standalone copy in a full browser.";
+            var lfdrDetail = "Blocked / relay-only · " + fmtTime(new Date()) + " — LfDR is relay-only by design (direct CORS-blocked by lfdr.de), and every route failed — via Worker first, then direct, then the public relays: " + e.message + ". No draw was received, so none is shown or scored. Try Test connections again, or the standalone copy in a full browser.";
             setBoard(s.id, "blocked", lfdrDetail);
-            return { source: s, ok: false, blocked: true, error: "LfDR relay-only — all relay routes failed, no draw received. " + e.message };
+            return { source: s, ok: false, blocked: true, error: "LfDR relay-only — all routes failed (via Worker, direct, relays), no draw received. " + e.message };
           }
           if (isNetBlock(e.message)) {
             var detail = s.id === "anu"
@@ -821,7 +832,7 @@
             '<canvas class="bits" id="' + cid + '" aria-label="Bit map of the sample: each cell is one bit"></canvas>' +
             '<p class="foot">Sample time <b>' + fmtTime(r.res.sampleTime) + '</b> (' + ageText(r.res.sampleTime) + ') · ' + esc(r.res.ref) +
             '<br>SHA-256 <b>' + esc(r.res.hash.slice(0, 32)) + '…</b>' +
-            (r.res.via && r.res.via !== "direct" ? '<br>Route <b>' + esc(r.res.via) + '</b> — the relay returned the source\'s response verbatim; the hash above is how you verify the bytes against the source.' : '') +
+            (r.res.via && r.res.via !== "direct" ? '<br>Route <b>' + esc(r.res.via) + '</b> — ' + (r.res.via === "via Worker" ? 'the Worker proxy returned the source\'s response verbatim' : 'the relay returned the source\'s response verbatim') + '; the hash above is how you verify the bytes against the source.' : '') +
             (r.res.note ? '<br>' + esc(r.res.note) : '') + '</p></div>';
         });
         /* DRAND control card — rendered with the draw for contrast, never scored into Stouffer */
