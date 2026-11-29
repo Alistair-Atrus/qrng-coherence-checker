@@ -4,6 +4,12 @@
 
 - None.
 
+## v0.2.1 — 2026-11-28
+
+- LfDR now fetches first via a Cloudflare Worker proxy the owner controls: `https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr` (fixed LfDR upstream, serves only /lfdr, CORS open, qrn validated as 128 hex chars, no key). Live-verified 2026-11-28 with two different 128-hex draws, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker" on the source card, sample card, and route line.
+- Public relays (allorigins, then codetabs) and the direct LfDR attempt remain as fallbacks after the Worker, in that order. If all routes fail, LfDR still shows Blocked / relay-only and no draw is faked.
+- No other source or behaviour changed. LfDR still counts in Stouffer when fresh; DRAND stays a non-quantum control outside Stouffer.
+
 ## v0.2.0 — 2026-11-26
 
 - Added LfDR.de as a third live QRNG alongside NIST and ANU: ID Quantique Quantis hardware, on-demand 64-byte HEX draws from `lfdr.de/qrng_api/qrng`, parsed from the `qrn` field, counted in Stouffer when fresh. Relay-only in the browser (direct fetch is CORS-blocked by lfdr.de); if all relays fail it shows Blocked / relay-only, never faked.
