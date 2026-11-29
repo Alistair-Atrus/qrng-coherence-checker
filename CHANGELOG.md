@@ -4,6 +4,13 @@
 
 - None.
 
+## v0.3.0 — 2026-11-29
+
+- Added NQSN Beacon (Singapore) as a third live quantum source: NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute, public, no key. Hardware: S-Fifteen vacuum-fluctuation QRNGs, run by NQSN / Centre for Quantum Technologies, NUS.
+- NQSN fetches first via a Cloudflare Worker proxy the owner controls: `https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn` (fixed NQSN upstream, serves only /nqsn, CORS open, pulse validated as integer pulseIndex + 128-hex localRandomValue, no key). Live-verified 2026-11-29 with pulses 698992 at 14:15:00Z and 698993 at 14:16:00Z, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker".
+- Direct NQSN fetch and the public relays (allorigins, then codetabs) remain as fallbacks after the Worker, in that order. Pulses older than 2 minutes are flagged stale and excluded from Stouffer; if all routes fail, NQSN shows Blocked / relay-only and no draw is faked.
+- NQSN is a beacon, not on-demand per user — everyone gets the same pulse for that minute — and its card says so plainly. It counts in Stouffer when fresh, alongside ANU and LfDR. DRAND stays a non-quantum control outside Stouffer; GCP 2.0 stays a separate readout card.
+
 ## v0.2.2 — 2026-11-28
 
 - Removed NIST Randomness Beacon and CURBy entirely: no source card, no fetch in baseline/focus draws or Test connections, no footer link. CURBy's latest round was still 28297, 2025-08-22 (463 days old). NIST chain 2 stalled on 2026-11-26, last pulse 2044989 at 18:08 UTC, about two days old and not advancing at last check.
