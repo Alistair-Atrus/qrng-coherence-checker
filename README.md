@@ -2,11 +2,11 @@
 
 Standalone multi-source QRNG coherence checker. It fetches real quantum random numbers from multiple public sources, in parallel, and compares them for coherence and for alignment with the user. Nothing is generated or simulated locally.
 
-Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-coherence-checker/
+Live site: https://alistair-atrus.github.io/qrng-coherence-checker/
 
 ## Sources
 
-| Source | What it is | Key needed | Status, 2026-11-26 |
+| Source | What it is | Key needed | Status, 2026-11-29 |
 |---|---|---|---|
 | ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | No — optional fallback | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://anu-qrng-proxy.alistairatrus.workers.dev/anu`, CORS open, fixed ANU upstream, ANU key held as a Cloudflare secret, draw validated as success:true + 64 uint8 values), labelled "via Worker". No key needs pasting when the Worker is live. A pasted key still works as a direct fallback if the Worker is down. Free tier: 100 requests per calendar month, no AWS account required — the Worker does not raise that quota. |
 | LfDR.de | ID Quantique Quantis hardware, Germany — on-demand photon-detection draws, 64 bytes HEX per draw | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr`, CORS open, fixed LfDR upstream, qrn validated as 128 hex chars), labelled "via Worker". Direct fetch is CORS-blocked (ACAO: lfdr.de only), so direct and the public relays (allorigins, codetabs) are fallbacks after the Worker. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
