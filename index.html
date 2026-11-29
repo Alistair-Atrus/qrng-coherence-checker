@@ -229,7 +229,7 @@
           <div class="protocol" id="protocolBox">
             <b>Locked protocol.</b> Statistic fixed before any fetch: per source, bit-balance z on the raw bits
             (z = (ones − n/2) / √(n/4), two-sided p), plus a runs test. Cross-source: Stouffer Z = Σz / √k over
-            fresh quantum sources only (NIST, CURBy, ANU, LfDR). DRAND is a non-quantum control and GCP 2.0 is a
+            fresh quantum sources only (ANU, LfDR). DRAND is a non-quantum control and GCP 2.0 is a
             field readout — neither ever enters the Stouffer combination. Alignment: focus Stouffer Z minus baseline Stouffer Z, same session, same statistic.
             Stale, duplicate, or failed samples are excluded from the combination and named — never silently dropped.
           </div>
@@ -284,10 +284,10 @@
           <p><b>The statistic.</b> For a fair source, half the bits are 1. The z-score measures how far a sample sits from that half, in standard deviations. |z| under ~1 is ordinary fluctuation; past 1.96 is the conventional p &lt; .05 line; past 2.58, p &lt; .01. With 512 bits, a real effect of a few parts in ten thousand — the scale reported by field-consciousness work — is far below what one draw can resolve. That is why the checker combines sources and accumulates a session trend instead of pronouncing on a single draw.</p>
           <p><b>Coherence.</b> Stouffer's method adds the per-source z-scores and divides by √k. Independent sources drifting randomly cancel out; sources deviating together, same direction, same window, reinforce. That reinforcement — not any single source's excursion — is what this page calls coherence.</p>
           <p><b>Alignment.</b> Your baseline is the field readout taken before focus, under the same protocol. The shift from baseline to focus, repeated across sessions, is the alignment measure. A single positive shift is a data point; a consistent direction across many checks is a pattern.</p>
-          <p><b>Cadence limits, stated plainly.</b> NIST publishes one 512-bit pulse per minute, shared by everyone — a focus draw inside the same minute as the baseline returns the identical pulse, and the checker flags it as a duplicate rather than counting it twice. CURBy's rounds are published as they are produced; when its latest round predates your draw, it is flagged stale and excluded from the combination. ANU with a key is the only source here that returns a fresh, private, on-demand sample per request.</p>
+          <p><b>Cadence limits, stated plainly.</b> Both remaining quantum sources return a fresh, private, on-demand sample per request — ANU with a key, and LfDR with no key via its Worker route. When a sample predates your draw, it is flagged stale and excluded from the combination.</p>
           <p><b>Provenance.</b> Every sample card carries its source timestamp and the SHA-256 hash of the exact raw bytes scored, so any draw can be re-fetched from the source and verified byte for byte.</p>
           <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. Keyed requests are the exception: ANU and a GCP token are fetched direct only, because a relay cannot forward a key or an Authorization header. LfDR is the exception: its Worker proxy route is tried first, as described under “LfDR, via Worker” below.</p>
-          <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. NIST and CURBy were verified live from outside this view on the day this was written; a “Blocked here” card is never evidence against a source.</p>
+          <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. A “Blocked here” card is never evidence against a source.</p>
           <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) unlocks ANU's on-demand draws and nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
           <p><b>LfDR, via Worker.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore tries its Cloudflare Worker proxy first — labelled “via Worker” on every LfDR card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs) if the Worker fails. The Worker and a relay return the source's response verbatim — neither can create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every route fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
@@ -295,12 +295,11 @@
       </section>
 
       <footer>
-        Sources: <a href="https://beacon.nist.gov/home" target="_blank" rel="noopener">NIST Randomness Beacon</a> ·
-        <a href="https://random.colorado.edu" target="_blank" rel="noopener">CURBy, University of Colorado Boulder</a> ·
-        <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a> ·
+        Sources: <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a> ·
         <a href="https://lfdr.de" target="_blank" rel="noopener">LfDR.de — Quantis QRNG</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.2.1
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.2.2
+        <br />v0.2.2: NIST and CURBy removed for staleness.
       </footer>
     </div>
     <script>
@@ -352,11 +351,6 @@
       function hexToBytes(hex) {
         var out = new Uint8Array(hex.length / 2);
         for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
-        return out;
-      }
-      function b64ToBytes(b64) {
-        var bin = atob(b64), out = new Uint8Array(bin.length);
-        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
         return out;
       }
       function esc(s) {
@@ -443,62 +437,7 @@
 
       /* ---------- source definitions ---------- */
       /* Each fetcher resolves to {bytes, sampleTime, ref, note} or throws Error with a plain reason. */
-      var lastNistPulseIndex = null;
-
       var SOURCES = [
-        {
-          id: "nist", name: "NIST Randomness Beacon", short: "NIST",
-          basis: "Public beacon, Univ. of Maryland / NIST — a signed 512-bit pulse every 60 seconds, chained and publicly verifiable.",
-          endpoint: "beacon.nist.gov/beacon/2.0/chain/2/pulse/last",
-          fetch: function (key, onRoute) {
-            return fetchJsonRoutes(routesFor("https://beacon.nist.gov/beacon/2.0/chain/2/pulse/last", 30000, 20000), onRoute)
-              .then(function (got) {
-                var p = got.json.pulse;
-                if (!p || !p.outputValue) throw new Error("pulse had no output value");
-                if (!/^[0-9a-fA-F]{128}$/.test(p.outputValue)) throw new Error("pulse output was not 512 bits of hex");
-                var pulseIdx = parseInt(p.pulseIndex, 10);
-                if (!isFinite(pulseIdx)) throw new Error("pulse had no valid index");
-                var pulseTime = new Date(p.timeStamp);
-                if (isNaN(pulseTime.getTime())) throw new Error("pulse had no valid timestamp");
-                var dup = (lastNistPulseIndex === pulseIdx);
-                lastNistPulseIndex = pulseIdx;
-                return {
-                  bytes: hexToBytes(p.outputValue),
-                  sampleTime: pulseTime,
-                  ref: "pulse " + pulseIdx,
-                  via: got.via,
-                  dup: dup,
-                  note: dup ? "Same pulse as the previous fetch — NIST publishes one pulse per minute. Not a new sample." : ""
-                };
-              });
-          }
-        },
-        {
-          id: "curby", name: "CURBy — CU Randomness Beacon", short: "CURBy",
-          basis: "Entangled photon pairs, Bell-test certified (Twine protocol), University of Colorado Boulder — 512 bits per round.",
-          endpoint: "random.colorado.edu/api/curbyq/round/latest/result",
-          fetch: function (key, onRoute) {
-            return fetchJsonRoutes(routesFor("https://random.colorado.edu/api/curbyq/round/latest/result", 15000, 20000), onRoute)
-              .then(function (got) {
-                var j = got.json;
-                var c = j && j.data && j.data.content;
-                if (!c || !c.payload || !c.payload.randomness) throw new Error("round had no randomness payload");
-                var b64 = c.payload.randomness["/"] && c.payload.randomness["/"].bytes;
-                if (!b64 || typeof b64 !== "string") throw new Error("round had no randomness bytes");
-                var roundNo = parseInt(c.payload.round, 10);
-                if (!isFinite(roundNo)) throw new Error("round had no valid number");
-                var roundTime = new Date(c.payload.timestamp);
-                if (isNaN(roundTime.getTime())) throw new Error("round had no valid timestamp");
-                return {
-                  bytes: b64ToBytes(b64),
-                  sampleTime: roundTime,
-                  ref: "round " + roundNo,
-                  via: got.via,
-                  note: ""
-                };
-              });
-          }
-        },
         {
           id: "anu", name: "ANU Quantum Numbers", short: "ANU",
           basis: "Quantum fluctuations of the vacuum, measured live in Canberra — a fresh, private, on-demand sample per request. Key-gated.",
@@ -605,7 +544,6 @@
       var baseline = null;  // draw object
       var focus = null;
       var checkLog = [];     // completed checks
-      var nistCountdownTimer = null;
 
       function setBoard(id, state, detail) {
         board[id] = { state: state, detail: detail };
@@ -744,10 +682,9 @@
             var detail = "Sample " + fmtTime(res.sampleTime) + " (" + ageText(res.sampleTime) + ") · " + res.ref + " · z " + fmtZ(stats.z) +
               (res.via && res.via !== "direct" ? " · fetched " + (res.via.indexOf("via ") === 0 ? res.via : "via " + res.via) : "") +
               (s.id === "lfdr" && res.via !== "via Worker" ? " · relay-only (direct CORS-blocked by lfdr.de)" : "");
-            if (res.dup) { setBoard(s.id, "stale", detail + " · duplicate pulse"); }
+            if (res.dup) { setBoard(s.id, "stale", detail + " · duplicate sample"); }
             else if (res.stale) { setBoard(s.id, "stale", detail + " · stale — excluded from combination"); }
             else { setBoard(s.id, "live", detail); }
-            if (s.id === "nist") startNistCountdown(res.sampleTime);
             return { source: s, ok: true, res: res };
           });
         }).catch(function (e) {
@@ -758,7 +695,7 @@
           }
           if (isNetBlock(e.message)) {
             var detail = s.id === "anu"
-              ? "No reply arrived · " + fmtTime(new Date()) + " — either this view blocked the request, or ANU rejected the key (its rejection carries no CORS headers, so the browser reports both the same way). If NIST and CURBy load, suspect the key; if nothing loads, it is this view."
+              ? "No reply arrived · " + fmtTime(new Date()) + " — either this view blocked the request, or ANU rejected the key (its rejection carries no CORS headers, so the browser reports both the same way). If the other sources load, suspect the key; if nothing loads, it is this view."
               : "Every route refused before a reply arrived · " + fmtTime(new Date()) + " — this view is blocking cross-origin requests. That says nothing about the source itself; it is not evidence the source is down. Use the standalone copy in Session to reach it.";
             setBoard(s.id, "blocked", detail);
             return { source: s, ok: false, blocked: true, error: e.message };
@@ -766,18 +703,6 @@
           setBoard(s.id, "down", "Fetch failed: " + e.message + " · " + fmtTime(new Date()));
           return { source: s, ok: false, error: e.message };
         });
-      }
-
-      function startNistCountdown(sampleTime) {
-        if (nistCountdownTimer) clearInterval(nistCountdownTimer);
-        var tick = function () {
-          var remain = Math.max(0, Math.round((sampleTime.getTime() + 60000 - Date.now()) / 1000));
-          var el = $("nistNext");
-          if (el) el.textContent = remain > 0 ? ("Next NIST pulse in " + remain + "s — a focus draw before then re-reads this pulse.") : "A new NIST pulse is due — the next fetch picks it up.";
-          if (remain <= 0 && nistCountdownTimer) { clearInterval(nistCountdownTimer); nistCountdownTimer = null; }
-        };
-        tick();
-        nistCountdownTimer = setInterval(tick, 1000);
       }
 
       function runDraw(kind) {
@@ -820,7 +745,7 @@
             return;
           }
           var st = r.res.stats;
-          var tag = r.res.dup ? '<span class="tag warn">Duplicate pulse</span>' :
+          var tag = r.res.dup ? '<span class="tag warn">Duplicate sample</span>' :
             (r.res.stale ? '<span class="tag warn">Stale — excluded</span>' : '<span class="tag fresh">Fresh sample</span>');
           html += '<div class="draw"><div class="top"><span class="name">' + r.source.name + '</span>' + tag + '</div>' +
             '<div class="stats">' +
@@ -879,7 +804,7 @@
         var bf = stouffer(baseline), ff = stouffer(focus);
         var panel = $("verdictPanel");
         if (ff.Z == null) {
-          panel.innerHTML = '<p class="reading">No fresh source in the focus draw, so no coherence figure can be computed. Wait for the next NIST pulse and draw again — the checker does not combine stale or duplicate samples to manufacture a number.</p>';
+          panel.innerHTML = '<p class="reading">No fresh source in the focus draw, so no coherence figure can be computed. Draw again — the checker does not combine stale or duplicate samples to manufacture a number.</p>';
           return;
         }
         var shift = (bf.Z != null) ? ff.Z - bf.Z : null;
@@ -891,7 +816,7 @@
         } else if (ff.k >= 2) {
           fieldLine = "The fresh sources do not reinforce each other in this window — their deviations cancel rather than compound, which under Stouffer is what an uncoupled field looks like. Recorded as a data point in the trend, not a failure.";
         } else {
-          fieldLine = "Only one fresh source in this window, so coherence — which is by definition a cross-source property — cannot be read yet. Add the ANU key or wait for the next NIST pulse to widen the window.";
+          fieldLine = "Only one fresh source in this window, so coherence — which is by definition a cross-source property — cannot be read yet. Add the ANU key to widen the window.";
         }
         var drandLine = "";
         var drandRow = "";
@@ -923,11 +848,7 @@
           '<span>Alignment shift (focus − baseline)&nbsp; <b>' + (shift == null ? "—" : fmtZ(shift)) + '</b></span>' +
           drandRow +
           '<span>Excluded from combination&nbsp; <b>' + ((ff.excluded.length ? ff.excluded.join(" · ") + " · " : "") + "DRAND (control, by design) · GCP 2.0 (readout, by design)") + '</b></span>' +
-          '<span id="nistNext"></span>' +
           '</div></div></div>';
-        var nistRes = null;
-        focus.results.forEach(function (r) { if (r.source.id === "nist" && r.ok) nistRes = r.res; });
-        if (nistRes) startNistCountdown(nistRes.sampleTime);
       }
 
       function renderLog() {
@@ -991,7 +912,7 @@
             (blocked ? ", " + blocked + " blocked by this view" : "") +
             (drandLive ? ", DRAND control live" : ", DRAND control not live") + ".";
           if (blocked && live === 0 && stale === 0) {
-            msg += " Every route to every source was refused before any reply arrived. That is this viewing environment blocking cross-origin requests — not the laboratories going down at once (NIST and CURBy were verified live from outside this view today). Relays cannot help from inside a fully blocked view: they are cross-origin too. Use the standalone copy in the Session panel — the same checker, opened as a file in your browser, where these requests are allowed.";
+            msg += " Every route to every source was refused before any reply arrived. That is this viewing environment blocking cross-origin requests — not the laboratories going down at once. Relays cannot help from inside a fully blocked view: they are cross-origin too. Use the standalone copy in the Session panel — the same checker, opened as a file in your browser, where these requests are allowed.";
           } else if (live === 0 && stale === 0) {
             msg += " The per-source cards name the route that answered or the exact error on every route.";
           }
