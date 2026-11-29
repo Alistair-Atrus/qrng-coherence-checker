@@ -8,14 +8,14 @@ Live site (once GitHub Pages is enabled): https://alistair-atrus.github.io/qrng-
 
 | Source | What it is | Key needed | Status, 2026-11-26 |
 |---|---|---|---|
-| NIST Randomness Beacon | Public signed 512-bit pulse every 60 seconds, chain 2 | No | Live, fresh, CORS `*` |
-| CURBy — CU Randomness Beacon | Entangled photon pairs, Bell-test certified (Twine), 512 bits per round | No | API live, latest round stale: round 28297, 2025-08-22. Flagged stale and excluded from fresh draws. |
 | ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | Yes, free | Key-gated. Free tier: 100 requests per calendar month, no AWS account required. |
 | LfDR.de | ID Quantique Quantis hardware, Germany — on-demand photon-detection draws, 64 bytes HEX per draw | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr`, CORS open, fixed LfDR upstream, qrn validated as 128 hex chars), labelled "via Worker". Direct fetch is CORS-blocked (ACAO: lfdr.de only), so direct and the public relays (allorigins, codetabs) are fallbacks after the Worker. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | DRAND — control | Distributed BLS threshold beacon, api.drand.sh/public/latest, signed, fresh ~30s rounds | No | Live, CORS open. **Non-quantum control, not a QRNG.** Scored for z only, never entered into Stouffer. Contrast: quantum sources together + DRAND flat strengthens a coherence claim; all moving together points at a shared artefact. |
 | GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token, optional | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. Not needed for QRNG draws. |
 
 Legacy QRNG@ANU was removed in v0.1.1. ANU retired that old unkeyed endpoint; it timed out on every check.
+
+NIST Randomness Beacon and CURBy were removed in v0.2.2. CURBy's latest round was still 28297, 2025-08-22 — 463 days old. NIST chain 2 stalled on 2026-11-26, last pulse 2044989 at 18:08 UTC, about two days old and not advancing at last check.
 
 A labelled local control using `crypto.getRandomValues()` is available for comparison. It is explicitly not quantum.
 
@@ -43,11 +43,11 @@ If direct, allorigins, and codetabs routes all fail identically for every source
 
 ## GCP token setup — optional, not needed for draws
 
-No, the GCP 2.0 token is not needed. The checker draws and scores coherence from NIST and ANU alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
+No, the GCP 2.0 token is not needed. The checker draws and scores coherence from ANU and LfDR alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
 
 If you want that card anyway, there is nothing to sign up for and no personal GCP token to create. The token is a single public shared Bearer token that gcp2.net itself publishes for its own live page, in `https://gcp2.net/js/data/api_token.js`. Open that file, copy the Bearer token shown there, and paste it into the separate **GCP 2.0 token** field. It is not the ANU key, and the ANU key will not unlock GCP.
 
-Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors ("Too Many Attempts"), and `gcp2.net/api/getcurrentnetvar` timed out from here and was refused on every route in the checker, so even with the token pasted GCP may still show Blocked here. That does not affect NIST or ANU draws.
+Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors ("Too Many Attempts"), and `gcp2.net/api/getcurrentnetvar` timed out from here and was refused on every route in the checker, so even with the token pasted GCP may still show Blocked here. That does not affect ANU or LfDR draws.
 
 ## Files
 
@@ -57,12 +57,10 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Limits, honestly stated
 
-- NIST is a public beacon, not on-demand per user: everyone gets the same pulse for that minute.
-- CURBy's latest round was stale at last check (2025-08-22). It is flagged, not used as fresh.
 - ANU's gateway can answer a rejected key without CORS headers, which a browser reports the same way as a blocked request. Verify the key at quantumnumbers.anu.edu.au, then retry.
 - The in-browser live draw could not be exercised in the builder audit sandbox, which blocks external egress. Verify live in a full browser with the standalone copy or the Pages site.
 - A coherence signal is a testable, multi-source deviation. It is not proof of a mechanism on its own.
 
 ## Version
 
-v0.2.1 — 2026-11-28. See `CHANGELOG.md`.
+v0.2.2 — 2026-11-28. See `CHANGELOG.md`.
