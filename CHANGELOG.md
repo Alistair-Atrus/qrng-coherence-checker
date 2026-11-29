@@ -4,6 +4,13 @@
 
 - None.
 
+## v0.4.0 — 2026-11-29
+
+- Added QbitSeed as a fourth live quantum source: IBM Quantum Heron QPU topping up an entropy reservoir — pool-served, not a per-request live draw — with an Ed25519-signed certificate per draw. Free tier 150 requests/month, one draw per request.
+- QbitSeed fetches via a Cloudflare Worker proxy the owner controls, and only via the Worker: `https://qbitseed-qrng-proxy.alistairatrus.workers.dev/qbitseed` (fixed QbitSeed upstream, serves only /qbitseed, CORS open, QbitSeed API key held as a Cloudflare secret, draw validated as source ibm_quantum + 128-hex data_hex). Live-verified 2026-11-29: source ibm_quantum, data_hex exactly 128 hex chars, certificate_id + certificate_url present, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker". There is no direct or relay fallback — the live API needs a Bearer key, which must never be pasted into the page or travel through a public relay.
+- Only draws whose source field reads ibm_quantum are scored, and the checker re-checks that field itself before scoring: a simulated or classical_failover draw is rejected and excluded, never counted as quantum. The Worker enforces the same rule server-side.
+- QbitSeed counts in Stouffer when fresh, alongside ANU, LfDR and NQSN. DRAND stays a non-quantum control outside Stouffer; GCP 2.0 stays a separate readout card.
+
 ## v0.3.1 — 2026-11-29
 
 - ANU Quantum Numbers now fetches first via a Cloudflare Worker proxy the owner controls: `https://anu-qrng-proxy.alistairatrus.workers.dev/anu` (fixed ANU upstream, serves only /anu, CORS open, ANU key held as a Cloudflare secret, draw validated as success:true + 64 uint8 values). Live-verified 2026-11-29: success:true, exactly 64 numbers 0–255, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker".
