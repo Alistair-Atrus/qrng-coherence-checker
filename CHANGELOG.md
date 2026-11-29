@@ -4,6 +4,12 @@
 
 - None.
 
+## v0.2.2 — 2026-11-28
+
+- Removed NIST Randomness Beacon and CURBy entirely: no source card, no fetch in baseline/focus draws or Test connections, no footer link. CURBy's latest round was still 28297, 2025-08-22 (463 days old). NIST chain 2 stalled on 2026-11-26, last pulse 2044989 at 18:08 UTC, about two days old and not advancing at last check.
+- Stouffer now combines only the fresh quantum sources that remain: ANU Quantum Numbers and LfDR (Worker proxy first, then direct, then public relays). DRAND stays a non-quantum control outside Stouffer; GCP 2.0 stays a separate readout card.
+- The only remaining NIST/CURBy mention in the checker is the footer note: "v0.2.2: NIST and CURBy removed for staleness."
+
 ## v0.2.1 — 2026-11-28
 
 - LfDR now fetches first via a Cloudflare Worker proxy the owner controls: `https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr` (fixed LfDR upstream, serves only /lfdr, CORS open, qrn validated as 128 hex chars, no key). Live-verified 2026-11-28 with two different 128-hex draws, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker" on the source card, sample card, and route line.
