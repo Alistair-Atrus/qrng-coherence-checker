@@ -229,7 +229,7 @@
           <div class="protocol" id="protocolBox">
             <b>Locked protocol.</b> Statistic fixed before any fetch: per source, bit-balance z on the raw bits
             (z = (ones − n/2) / √(n/4), two-sided p), plus a runs test. Cross-source: Stouffer Z = Σz / √k over
-            fresh quantum sources only (ANU, LfDR). DRAND is a non-quantum control and GCP 2.0 is a
+            fresh quantum sources only (ANU, LfDR, NQSN). DRAND is a non-quantum control and GCP 2.0 is a
             field readout — neither ever enters the Stouffer combination. Alignment: focus Stouffer Z minus baseline Stouffer Z, same session, same statistic.
             Stale, duplicate, or failed samples are excluded from the combination and named — never silently dropped.
           </div>
@@ -284,12 +284,13 @@
           <p><b>The statistic.</b> For a fair source, half the bits are 1. The z-score measures how far a sample sits from that half, in standard deviations. |z| under ~1 is ordinary fluctuation; past 1.96 is the conventional p &lt; .05 line; past 2.58, p &lt; .01. With 512 bits, a real effect of a few parts in ten thousand — the scale reported by field-consciousness work — is far below what one draw can resolve. That is why the checker combines sources and accumulates a session trend instead of pronouncing on a single draw.</p>
           <p><b>Coherence.</b> Stouffer's method adds the per-source z-scores and divides by √k. Independent sources drifting randomly cancel out; sources deviating together, same direction, same window, reinforce. That reinforcement — not any single source's excursion — is what this page calls coherence.</p>
           <p><b>Alignment.</b> Your baseline is the field readout taken before focus, under the same protocol. The shift from baseline to focus, repeated across sessions, is the alignment measure. A single positive shift is a data point; a consistent direction across many checks is a pattern.</p>
-          <p><b>Cadence limits, stated plainly.</b> Both remaining quantum sources return a fresh, private, on-demand sample per request — ANU with a key, and LfDR with no key via its Worker route. When a sample predates your draw, it is flagged stale and excluded from the combination.</p>
+          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU with a key, and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. When a sample predates your draw, it is flagged stale and excluded from the combination — for NQSN, any pulse older than 2 minutes at fetch time is stale.</p>
           <p><b>Provenance.</b> Every sample card carries its source timestamp and the SHA-256 hash of the exact raw bytes scored, so any draw can be re-fetched from the source and verified byte for byte.</p>
           <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. Keyed requests are the exception: ANU and a GCP token are fetched direct only, because a relay cannot forward a key or an Authorization header. LfDR is the exception: its Worker proxy route is tried first, as described under “LfDR, via Worker” below.</p>
           <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. A “Blocked here” card is never evidence against a source.</p>
           <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) unlocks ANU's on-demand draws and nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
           <p><b>LfDR, via Worker.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore tries its Cloudflare Worker proxy first — labelled “via Worker” on every LfDR card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs) if the Worker fails. The Worker and a relay return the source's response verbatim — neither can create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every route fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
+          <p><b>NQSN Beacon, via Worker.</b> The NQSN Beacon (Singapore), operated by NQSN / Centre for Quantum Technologies, NUS, publishes NIST Beacon 2.0 pulses from S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG — chain 1, 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. Its endpoint sends no CORS header, so the checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every NQSN card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the Stouffer combination, never trusted silently. If every route fails, NQSN is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
         </div>
       </section>
@@ -297,9 +298,10 @@
       <footer>
         Sources: <a href="https://quantumnumbers.anu.edu.au" target="_blank" rel="noopener">ANU Quantum Numbers</a> ·
         <a href="https://lfdr.de" target="_blank" rel="noopener">LfDR.de — Quantis QRNG</a> ·
+        <a href="https://quantum-entropy.sg/beacon/2.0/pulse/last/" target="_blank" rel="noopener">NQSN Beacon — Singapore</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.2.2
-        <br />v0.2.2: NIST and CURBy removed for staleness.
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.3.0
+        <br />v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
       </footer>
     </div>
     <script>
@@ -406,6 +408,21 @@
         RELAYS.forEach(function (r) { routes.push({ name: r.name, url: r.build(url), ms: relayMs }); });
         return routes;
       }
+      /* NQSN only: same Worker-first pattern as LfDR — the Cloudflare Worker
+         proxy is tried FIRST (labelled "via Worker"), then the direct attempt,
+         then the public relays in their existing order (allorigins, then
+         codetabs) as fallback. The Worker returns the simplified pulse JSON
+         ({pulseIndex, timeStamp, localRandomValue}); the direct and relay
+         routes return the full NIST Beacon 2.0 pulse — both parse to the same
+         localRandomValue / pulseIndex / timeStamp fields. */
+      var NQSN_WORKER_URL = "https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn";
+      var NQSN_URL = "https://quantum-entropy.sg/beacon/2.0/pulse/last/";
+      function routesForNqsn(url, directMs, relayMs) {
+        var routes = [{ name: "via Worker", url: NQSN_WORKER_URL, ms: relayMs }];
+        routes.push({ name: "direct", url: url, ms: directMs });
+        RELAYS.forEach(function (r) { routes.push({ name: r.name, url: r.build(url), ms: relayMs }); });
+        return routes;
+      }
       function fetchJsonRoutes(routes, onRoute) {
         var errors = [];
         var chain = Promise.reject(null);
@@ -481,6 +498,33 @@
                   ref: "on-demand draw",
                   via: got.via,
                   note: got.via === "via Worker" ? "Via Worker — the Worker proxy fetched this draw from lfdr.de server-side and returned it verbatim; direct browser fetch is CORS-blocked by lfdr.de (Access-Control-Allow-Origin: https://lfdr.de only). The hash verifies the bytes." : "Relay-only source — direct browser fetch is CORS-blocked by lfdr.de (Access-Control-Allow-Origin: https://lfdr.de only). Route shown above is the relay that returned this response verbatim; the hash verifies the bytes."
+                };
+              });
+          }
+        },
+        {
+          id: "nqsn", name: "NQSN Beacon — Singapore", short: "NQSN",
+          basis: "S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG, operated by NQSN / Centre for Quantum Technologies, NUS — NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute, public, no key. Beacon — not on-demand per user: everyone gets the same pulse for that minute. Fetched via Worker first, then direct, then the public relays as fallback. A pulse older than 2 minutes at fetch time is flagged stale and excluded from the combination.",
+          endpoint: "quantum-entropy.sg/beacon/2.0/pulse/last/",
+          staleAfterMs: 2 * 60 * 1000,
+          fetch: function (key, onRoute) {
+            return fetchJsonRoutes(routesForNqsn(NQSN_URL, 15000, 20000), onRoute)
+              .then(function (got) {
+                var j = got.json;
+                var pulse = (j && j.pulse && typeof j.pulse === "object") ? j.pulse : j;
+                if (!pulse || typeof pulse.localRandomValue !== "string") throw new Error("NQSN returned no localRandomValue — no pulse was received via " + got.via);
+                var hex = pulse.localRandomValue.trim();
+                if (!/^[0-9a-fA-F]{128}$/.test(hex)) throw new Error("NQSN localRandomValue was not 64 bytes of hex (got " + hex.length + " chars) via " + got.via);
+                var pulseIndex = pulse.pulseIndex != null ? parseInt(pulse.pulseIndex, 10) : NaN;
+                var chainIndex = pulse.chainIndex != null ? parseInt(pulse.chainIndex, 10) : 1;
+                var sampleTime = pulse.timeStamp ? new Date(pulse.timeStamp) : new Date();
+                if (isNaN(sampleTime.getTime())) sampleTime = new Date();
+                return {
+                  bytes: hexToBytes(hex),
+                  sampleTime: sampleTime,
+                  ref: (isFinite(pulseIndex) ? "pulse " + pulseIndex : "latest pulse") + " · chain " + (isFinite(chainIndex) ? chainIndex : 1),
+                  via: got.via,
+                  note: "Beacon — not on-demand per user: everyone gets the same pulse for that minute." + (got.via === "via Worker" ? " Via Worker — the Worker proxy fetched this pulse from quantum-entropy.sg server-side and returned it verbatim. The hash verifies the bytes." : "")
                 };
               });
           }
@@ -677,7 +721,7 @@
           return sha256Hex(res.bytes).then(function (hash) {
             res.stats = stats; res.hash = hash; res.fetchedAt = new Date();
             var ageMs = Date.now() - res.sampleTime.getTime();
-            res.stale = ageMs > 10 * 60 * 1000;
+            res.stale = ageMs > (s.staleAfterMs != null ? s.staleAfterMs : 10 * 60 * 1000);
             res.fresh = !res.stale && !res.dup;
             var detail = "Sample " + fmtTime(res.sampleTime) + " (" + ageText(res.sampleTime) + ") · " + res.ref + " · z " + fmtZ(stats.z) +
               (res.via && res.via !== "direct" ? " · fetched " + (res.via.indexOf("via ") === 0 ? res.via : "via " + res.via) : "") +
@@ -692,6 +736,11 @@
             var lfdrDetail = "Blocked / relay-only · " + fmtTime(new Date()) + " — LfDR is relay-only by design (direct CORS-blocked by lfdr.de), and every route failed — via Worker first, then direct, then the public relays: " + e.message + ". No draw was received, so none is shown or scored. Try Test connections again, or the standalone copy in a full browser.";
             setBoard(s.id, "blocked", lfdrDetail);
             return { source: s, ok: false, blocked: true, error: "LfDR relay-only — all routes failed (via Worker, direct, relays), no draw received. " + e.message };
+          }
+          if (s.id === "nqsn") {
+            var nqsnDetail = "Blocked / relay-only · " + fmtTime(new Date()) + " — every route to the NQSN Beacon failed — via Worker first, then direct, then the public relays: " + e.message + ". No pulse was received, so none is shown or scored. Try Test connections again, or the standalone copy in a full browser.";
+            setBoard(s.id, "blocked", nqsnDetail);
+            return { source: s, ok: false, blocked: true, error: "NQSN blocked / relay-only — all routes failed (via Worker, direct, relays), no pulse received. " + e.message };
           }
           if (isNetBlock(e.message)) {
             var detail = s.id === "anu"
