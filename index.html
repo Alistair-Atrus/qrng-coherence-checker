@@ -229,7 +229,7 @@
           <div class="protocol" id="protocolBox">
             <b>Locked protocol.</b> Statistic fixed before any fetch: per source, bit-balance z on the raw bits
             (z = (ones − n/2) / √(n/4), two-sided p), plus a runs test. Cross-source: Stouffer Z = Σz / √k over
-            fresh quantum sources only (ANU, LfDR, NQSN, QbitSeed). DRAND is a non-quantum control and GCP 2.0 is a
+            fresh quantum sources only (ANU, LfDR, NQSN, QbitSeed, NIST). DRAND is a non-quantum control and GCP 2.0 is a
             field readout — neither ever enters the Stouffer combination. Alignment: focus Stouffer Z minus baseline Stouffer Z, same session, same statistic.
             Stale, duplicate, or failed samples are excluded from the combination and named — never silently dropped.
           </div>
@@ -284,14 +284,15 @@
           <p><b>The statistic.</b> For a fair source, half the bits are 1. The z-score measures how far a sample sits from that half, in standard deviations. |z| under ~1 is ordinary fluctuation; past 1.96 is the conventional p &lt; .05 line; past 2.58, p &lt; .01. With 512 bits, a real effect of a few parts in ten thousand — the scale reported by field-consciousness work — is far below what one draw can resolve. That is why the checker combines sources and accumulates a session trend instead of pronouncing on a single draw.</p>
           <p><b>Coherence.</b> Stouffer's method adds the per-source z-scores and divides by √k. Independent sources drifting randomly cancel out; sources deviating together, same direction, same window, reinforce. That reinforcement — not any single source's excursion — is what this page calls coherence.</p>
           <p><b>Alignment.</b> Your baseline is the field readout taken before focus, under the same protocol. The shift from baseline to focus, repeated across sessions, is the alignment measure. A single positive shift is a data point; a consistent direction across many checks is a pattern.</p>
-          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU via its Worker route with no key pasted (a pasted key is only a direct fallback), and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. When a sample predates your draw, it is flagged stale and excluded from the combination — for NQSN, any pulse older than 2 minutes at fetch time is stale.</p>
+          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU via its Worker route with no key pasted (a pasted key is only a direct fallback), and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. NIST is a beacon too — chain 2, one 512-bit pulse per minute, same pulse for everyone that minute. When a sample predates your draw, it is flagged stale and excluded from the combination — for NQSN and NIST, any pulse older than 2 minutes at fetch time is stale.</p>
           <p><b>Provenance.</b> Every sample card carries its source timestamp and the SHA-256 hash of the exact raw bytes scored, so any draw can be re-fetched from the source and verified byte for byte.</p>
-          <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. A GCP token is fetched direct only, because a relay cannot forward an Authorization header. ANU, LfDR, NQSN and QbitSeed are the exceptions: their Worker proxy routes are tried first, as described below — for ANU, the pasted-key direct fetch to ANU is the fallback after the Worker. QbitSeed is Worker-only: its live API needs a Bearer key held as a Cloudflare secret on the Worker, so there is no direct or relay fallback for it.</p>
+          <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. A GCP token is fetched direct only, because a relay cannot forward an Authorization header. ANU, LfDR, NQSN and QbitSeed are the exceptions: their Worker proxy routes are tried first, as described below — for ANU, the pasted-key direct fetch to ANU is the fallback after the Worker. QbitSeed is Worker-only: its live API needs a Bearer key held as a Cloudflare secret on the Worker, so there is no direct or relay fallback for it. NIST is the exception in the other direction: it sends CORS <span class="mono">*</span>, so it is fetched direct first, then the relays — no Worker is needed or used for it.</p>
           <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. A “Blocked here” card is never evidence against a source.</p>
           <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) is now only an optional fallback for ANU's on-demand draws — the Worker route needs no pasted key — and it unlocks nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
           <p><b>ANU, via Worker.</b> ANU Quantum Numbers serves quantum vacuum fluctuations from Canberra, on demand, 64 bytes per draw. The checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every ANU card and sample — parsing the same <span class="mono">{success:true, data:[64 uint8]}</span> shape as a direct draw. The Worker holds the ANU key as a Cloudflare secret, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live. If the Worker returns an error (including 500 “ANU key not configured” or 502), the checker falls through to the direct route instead of failing the draw: a pasted key, if you have entered one, is sent only to <span class="mono">api.quantumnumbers.anu.edu.au</span> as before, and pasting one does not raise ANU's 100-requests/month free-tier quota. Only if both routes fail is ANU shown Down/Blocked, never faked.</p>
           <p><b>LfDR, via Worker.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore tries its Cloudflare Worker proxy first — labelled “via Worker” on every LfDR card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs) if the Worker fails. The Worker and a relay return the source's response verbatim — neither can create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every route fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>NQSN Beacon, via Worker.</b> The NQSN Beacon (Singapore), operated by NQSN / Centre for Quantum Technologies, NUS, publishes NIST Beacon 2.0 pulses from S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG — chain 1, 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. Its endpoint sends no CORS header, so the checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every NQSN card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the Stouffer combination, never trusted silently. If every route fails, NQSN is shown as blocked / relay-only, never as a faked or substituted draw.</p>
+          <p><b>NIST Beacon, direct.</b> The NIST Randomness Beacon, chain 2, publishes NIST Beacon 2.0 pulses — 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. It was removed from the checker in v0.2.2 after stalling for about two days (last pulse 2044989, 2026-11-26 18:08 UTC, not advancing), and it stayed stalled for about six days before resuming on 2026-12-02 — verified live that day at pulse 2046971, 23:25 UTC, fresh within the minute. That outage is the reason it is back with the stale check, not on blind trust: it is fetched direct first, because NIST sends CORS <span class="mono">*</span> — no Worker is needed — and falls back to the public relays (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the Stouffer combination, never trusted silently. If every route fails, NIST is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>QbitSeed, via Worker.</b> QbitSeed serves quantum randomness from an IBM Quantum Heron QPU topping up an entropy reservoir — pool-served, not a per-request live draw — with an Ed25519-signed certificate per draw. The checker tries its Cloudflare Worker proxy only — labelled “via Worker” on every QbitSeed card and sample — because the live API needs a Bearer key, held as a Cloudflare secret on the Worker, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live, and there is no direct or relay fallback. The Worker returns only draws whose <span class="mono">source</span> field reads <span class="mono">ibm_quantum</span>, and the checker re-checks that field itself before scoring: a <span class="mono">simulated</span> or <span class="mono">classical_failover</span> draw is rejected and excluded, never counted as quantum. Free tier 150 requests/month, one draw per request. If the Worker route fails, QbitSeed is shown Down/Blocked, never faked.</p>
           <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
         </div>
@@ -302,9 +303,10 @@
         <a href="https://lfdr.de" target="_blank" rel="noopener">LfDR.de — Quantis QRNG</a> ·
         <a href="https://quantum-entropy.sg/beacon/2.0/pulse/last/" target="_blank" rel="noopener">NQSN Beacon — Singapore</a> ·
         <a href="https://www.qbitseed.com/" target="_blank" rel="noopener">QbitSeed — IBM Quantum (pool-served)</a> ·
+        <a href="https://beacon.nist.gov/beacon/2.0/chain/2/pulse/last" target="_blank" rel="noopener">NIST Beacon — chain 2</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.4.0
-        <br />v0.4.0: QbitSeed added as fourth live quantum source, via Worker proxy only, pool-served, source checked per draw (ibm_quantum only). v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.5.0
+        <br />v0.5.0: NIST Beacon chain 2 re-added after resuming (stalled about six days, removed in v0.2.2) — direct first, CORS *, stale after 2 minutes. v0.4.0: QbitSeed added as fourth live quantum source, via Worker proxy only, pool-served, source checked per draw (ibm_quantum only). v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
       </footer>
     </div>
     <script>
@@ -424,6 +426,12 @@
       var ANU_URL = "https://api.quantumnumbers.anu.edu.au/?length=64&type=uint8";
       var NQSN_WORKER_URL = "https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn";
       var NQSN_URL = "https://quantum-entropy.sg/beacon/2.0/pulse/last/";
+      /* NIST Beacon chain 2: direct first (CORS *), then the public relays.
+         No Worker is needed or used. Same NIST Beacon 2.0 pulse format as
+         NQSN. Re-added in v0.5.0 after resuming on 2026-12-02 following a
+         ~6-day stall that got it removed in v0.2.2 — hence staleAfterMs of
+         2 minutes, same as NQSN, so a stalled beacon is excluded, never
+         trusted silently. Chain 1 is retired; only chain 2 is fetched. */
       /* QbitSeed only: Worker-only, no direct or relay fallback. The live API
          needs a Bearer API key, which lives as a Cloudflare secret on the
          Worker — it must never be pasted into this page and must never travel
@@ -431,6 +439,7 @@
          field reads "ibm_quantum"; the checker re-checks that field itself
          before scoring anything. */
       var QBITSEED_WORKER_URL = "https://qbitseed-qrng-proxy.alistairatrus.workers.dev/qbitseed";
+      var NIST_URL = "https://beacon.nist.gov/beacon/2.0/chain/2/pulse/last";
       function routesForQbitseed() {
         return [{ name: "via Worker", url: QBITSEED_WORKER_URL, ms: 30000 }];
       }
@@ -590,6 +599,33 @@
                   ref: "pool-served draw" + (j.certificate_id ? " · cert " + String(j.certificate_id).slice(0, 8) : ""),
                   via: got.via,
                   note: "Pool-served — IBM Quantum Heron QPU reservoir, not a per-request live draw. Via Worker — the Worker proxy called QbitSeed server-side using the API key held as a Cloudflare secret (never in this page) and returned this draw verbatim; it returns only source ibm_quantum draws, and the checker re-checks that field before scoring. " + (j.certificate_id ? "Ed25519 certificate " + j.certificate_id + " — verify it at the certificate_url the Worker returned. " : "") + "The hash verifies the bytes."
+                };
+              });
+          }
+        },
+        {
+          id: "nist", name: "NIST Randomness Beacon — chain 2", short: "NIST",
+          basis: "NIST Beacon 2.0, chain 2 — 512 bits per pulse, one pulse per minute, public, no key. Beacon — not on-demand per user: everyone gets the same pulse for that minute. Fetched direct first (NIST sends CORS *), then the public relays as fallback; no Worker is used. Removed in v0.2.2 after stalling for about two days, and stalled for about six days in total before resuming on 2026-12-02 — so a pulse older than 2 minutes at fetch time is flagged stale and excluded from the combination, never trusted silently.",
+          endpoint: "beacon.nist.gov/beacon/2.0/chain/2/pulse/last",
+          staleAfterMs: 2 * 60 * 1000,
+          fetch: function (key, onRoute) {
+            return fetchJsonRoutes(routesFor(NIST_URL, 15000, 20000), onRoute)
+              .then(function (got) {
+                var j = got.json;
+                var pulse = (j && j.pulse && typeof j.pulse === "object") ? j.pulse : j;
+                if (!pulse || typeof pulse.localRandomValue !== "string") throw new Error("NIST returned no localRandomValue — no pulse was received via " + got.via);
+                var hex = pulse.localRandomValue.trim();
+                if (!/^[0-9a-fA-F]{128}$/.test(hex)) throw new Error("NIST localRandomValue was not 64 bytes of hex (got " + hex.length + " chars) via " + got.via);
+                var pulseIndex = pulse.pulseIndex != null ? parseInt(pulse.pulseIndex, 10) : NaN;
+                var chainIndex = pulse.chainIndex != null ? parseInt(pulse.chainIndex, 10) : 2;
+                var sampleTime = pulse.timeStamp ? new Date(pulse.timeStamp) : new Date();
+                if (isNaN(sampleTime.getTime())) sampleTime = new Date();
+                return {
+                  bytes: hexToBytes(hex),
+                  sampleTime: sampleTime,
+                  ref: (isFinite(pulseIndex) ? "pulse " + pulseIndex : "latest pulse") + " · chain " + (isFinite(chainIndex) ? chainIndex : 2),
+                  via: got.via,
+                  note: "Beacon — not on-demand per user: everyone gets the same pulse for that minute. Direct first — NIST sends CORS *, so no Worker is needed. Re-added in v0.5.0 after resuming on 2026-12-02 following a ~6-day stall; a pulse older than 2 minutes is stale and excluded."
                 };
               });
           }
