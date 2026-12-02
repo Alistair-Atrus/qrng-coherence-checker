@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## v0.5.0 — 2026-12-02
 
-- None.
+- Re-added the NIST Randomness Beacon, chain 2, as a fifth live quantum source: NIST Beacon 2.0, 512 bits per pulse, one pulse per minute, public, no key. It was removed in v0.2.2 after stalling (last pulse 2044989, 2026-11-26 18:08 UTC) and stayed stalled for about six days before resuming on 2026-12-02 — verified live that day at pulse 2046971, 23:25 UTC, fresh within the minute, CORS `*`.
+- NIST fetches direct first, because NIST sends CORS `*` — no Worker proxy is needed or used — with the public relays (allorigins, then codetabs) as fallback. Pulses older than 2 minutes at fetch time are flagged stale and excluded from Stouffer, never trusted silently; if all routes fail, NIST shows Blocked / relay-only and no draw is faked.
+- NIST is a beacon, not on-demand per user — everyone gets the same pulse for that minute — and its card says so plainly. It counts in Stouffer when fresh, alongside ANU, LfDR, NQSN and QbitSeed. DRAND stays a non-quantum control outside Stouffer; GCP 2.0 stays a separate readout card.
 
 ## v0.4.0 — 2026-11-29
 
