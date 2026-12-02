@@ -6,18 +6,19 @@ Live site: https://alistair-atrus.github.io/qrng-coherence-checker/
 
 ## Sources
 
-| Source | What it is | Key needed | Status, 2026-11-29 |
+| Source | What it is | Key needed | Status, 2026-12-02 |
 |---|---|---|---|
 | ANU Quantum Numbers (AQN) | Quantum vacuum fluctuations, measured live in Canberra, on-demand, private per request | No — optional fallback | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://anu-qrng-proxy.alistairatrus.workers.dev/anu`, CORS open, fixed ANU upstream, ANU key held as a Cloudflare secret, draw validated as success:true + 64 uint8 values), labelled "via Worker". No key needs pasting when the Worker is live. A pasted key still works as a direct fallback if the Worker is down. Free tier: 100 requests per calendar month, no AWS account required — the Worker does not raise that quota. |
 | LfDR.de | ID Quantique Quantis hardware, Germany — on-demand photon-detection draws, 64 bytes HEX per draw | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://lfdr-qrng-proxy.alistairatrus.workers.dev/lfdr`, CORS open, fixed LfDR upstream, qrn validated as 128 hex chars), labelled "via Worker". Direct fetch is CORS-blocked (ACAO: lfdr.de only), so direct and the public relays (allorigins, codetabs) are fallbacks after the Worker. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | NQSN Beacon (Singapore) | NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute — S-Fifteen vacuum-fluctuation QRNGs, run by NQSN / Centre for Quantum Technologies, NUS | No | Live, fresh. Fetched first via a Cloudflare Worker proxy the owner controls (`https://nqsn-qrng-proxy.alistairatrus.workers.dev/nqsn`, CORS open, fixed NQSN upstream, pulse validated as integer pulseIndex + 128-hex localRandomValue), labelled "via Worker". Direct fetch and the public relays (allorigins, codetabs) are fallbacks after the Worker. **A beacon, not on-demand per user — everyone gets the same pulse for that minute.** Pulses older than 2 minutes are flagged stale and excluded from Stouffer, never trusted silently. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | QbitSeed | IBM Quantum Heron QPU topping up an entropy reservoir — pool-served, not a per-request live draw — with an Ed25519-signed certificate per draw | No — key held as a Cloudflare secret on the Worker | Live, fresh. Fetched via a Cloudflare Worker proxy the owner controls (`https://qbitseed-qrng-proxy.alistairatrus.workers.dev/qbitseed`, CORS open, fixed QbitSeed upstream, draw validated as source ibm_quantum + 128-hex data_hex), labelled "via Worker". Worker-only: the live API needs a Bearer key, so there is no direct or relay fallback. **Only draws whose source field reads ibm_quantum are scored** — a simulated or classical_failover draw is rejected and excluded, never counted as quantum. Free tier: 150 requests/month, one draw per request. Counted in Stouffer when fresh. |
+| NIST Randomness Beacon — chain 2 | NIST Beacon 2.0, chain 2, 512 bits per pulse, one pulse per minute, public, no key | No | Live, fresh. Re-added in v0.5.0 after resuming on 2026-12-02 following a stall of about six days (removed in v0.2.2). Fetched direct first — NIST sends CORS `*`, so no Worker is needed — with the public relays (allorigins, codetabs) as fallback. **A beacon, not on-demand per user — everyone gets the same pulse for that minute.** Pulses older than 2 minutes are flagged stale and excluded from Stouffer, never trusted silently. If all routes fail it shows Blocked / relay-only, never faked. Counted in Stouffer when fresh. |
 | DRAND — control | Distributed BLS threshold beacon, api.drand.sh/public/latest, signed, fresh ~30s rounds | No | Live, CORS open. **Non-quantum control, not a QRNG.** Scored for z only, never entered into Stouffer. Contrast: quantum sources together + DRAND flat strengthens a coherence claim; all moving together points at a shared artefact. |
 | GCP 2.0 — global netvar | Coherence readout from the Global Consciousness Project 2.0 network of random event generators | Yes, separate GCP token, optional | Token-gated. A field metric, not a draw source; it never enters the Stouffer combination. Not needed for QRNG draws. |
 
 Legacy QRNG@ANU was removed in v0.1.1. ANU retired that old unkeyed endpoint; it timed out on every check.
 
-NIST Randomness Beacon and CURBy were removed in v0.2.2. CURBy's latest round was still 28297, 2025-08-22 — 463 days old. NIST chain 2 stalled on 2026-11-26, last pulse 2044989 at 18:08 UTC, about two days old and not advancing at last check.
+CURBy was removed in v0.2.2 and stays removed — its latest round was still 28297, 2025-08-22, and its homepage now redirects to a landing page with the API unreachable. NIST was removed in the same version after stalling, then re-added in v0.5.0 once it resumed on 2026-12-02 (see the NIST row above).
 
 A labelled local control using `crypto.getRandomValues()` is available for comparison. It is explicitly not quantum.
 
@@ -49,7 +50,7 @@ Pasting a key is still supported as a fallback if the Worker is down:
 
 ## GCP token setup — optional, not needed for draws
 
-No, the GCP 2.0 token is not needed. The checker draws and scores coherence from ANU, LfDR, NQSN and QbitSeed alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
+No, the GCP 2.0 token is not needed. The checker draws and scores coherence from ANU, LfDR, NQSN, QbitSeed and NIST alone; GCP is only an extra global field readout, and it never enters the Stouffer combination.
 
 If you want that card anyway, there is nothing to sign up for and no personal GCP token to create. The token is a single public shared Bearer token that gcp2.net itself publishes for its own live page, in `https://gcp2.net/js/data/api_token.js`. Open that file, copy the Bearer token shown there, and paste it into the separate **GCP 2.0 token** field. It is not the ANU key, and the ANU key will not unlock GCP.
 
@@ -69,4 +70,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.4.0 — 2026-11-29. See `CHANGELOG.md`.
+v0.5.0 — 2026-12-02. See `CHANGELOG.md`.
