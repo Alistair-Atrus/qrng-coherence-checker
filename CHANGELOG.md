@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.0 — 2026-12-03
+
+Qrypt takes v0.6.0 — it shipped first. QCi was also planned as v0.6.0; it renumbers to a later version once its 401 is resolved.
+
+- Added Qrypt Entropy-as-a-Service as a sixth live quantum source: Atlas QRNG (Oak Ridge National Laboratory lineage, four quantum sources XOR-combined, NIST SP 800-90B ESV validated), 1 KiB per request, of which the checker scores the first 64 bytes. Free tier 10 MB/month, 1,000 requests/day, 1 call/sec, one API key.
+- Qrypt fetches via a Cloudflare Worker proxy the owner controls, and only via the Worker: `https://qrypt-qrng-proxy.alistairatrus.workers.dev/qrypt` (fixed Qrypt upstream, serves only /qrypt, CORS open, Qrypt API key held as a Cloudflare secret, draw validated as source qrypt_atlas + 128-hex data_hex). Live-verified 2026-12-02: two consecutive draws, source qrypt_atlas, data_hex exactly 128 hex chars, distinct from each other, CORS `*`, `Cache-Control: no-store`. Route is labelled "via Worker". There is no direct or relay fallback — the EaaS API needs a Bearer key, which must never be pasted into the page or travel through a public relay.
+- Only draws whose source field reads qrypt_atlas are scored, and the checker re-checks that field itself before scoring: any other source value is rejected and excluded, never counted as quantum. The Worker enforces the same rule server-side.
+- Whether the EaaS endpoint is a per-request live draw or a pool is not yet established, so Qrypt is labelled Atlas and is not called a live draw. Qrypt counts in Stouffer when fresh, alongside ANU, LfDR, NQSN, QbitSeed and NIST. DRAND stays a non-quantum control outside Stouffer; GCP 2.0 stays a separate readout card.
+- Verified before push: extracted script passes `node --check`; diff vs live v0.5.0 index.html is Qrypt-only plus the version bump. Live Qrypt endpoint verified 2026-12-02: two consecutive draws, source qrypt_atlas, 128 valid hex each, distinct, CORS `*`, no-store.
+
 ## v0.5.0 — 2026-12-02
 
 - Re-added the NIST Randomness Beacon, chain 2, as a fifth live quantum source: NIST Beacon 2.0, 512 bits per pulse, one pulse per minute, public, no key. It was removed in v0.2.2 after stalling (last pulse 2044989, 2026-11-26 18:08 UTC) and stayed stalled for about six days before resuming on 2026-12-02 — verified live that day at pulse 2046971, 23:25 UTC, fresh within the minute, CORS `*`.
