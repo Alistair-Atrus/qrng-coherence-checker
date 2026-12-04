@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.1 — 2026-12-03 (local draft, NOT shipped)
+
+- Added a "Check usage" button: monthly ANU, QbitSeed and Qrypt counts read from the three Workers' /quota routes, without spending a draw. The checker had no usage display before this — the button is new, modelled on the orb's Check usage (orb v0.10.1); no ANU/QbitSeed usage code existed in the checker to extend.
+- Qrypt limit is 10240 (10 MB/month at 1 KiB per request, on a 10 MiB reading — a decimal-MB reading would be 9,765; the count is a usage guide, not a billing record). The limit is set by the Worker and displayed as returned; the checker does not recompute it. The daily Qrypt cap (1,000 requests/day) is not tracked — monthly counting only, same as ANU and QbitSeed.
+- If the Qrypt Worker has no KV binding it answers 503 and Qrypt shows "not counted yet" — never a guessed number. The same holds for any source whose /quota route fails or returns no count.
+- The checker does not parse quota fields from draw responses (unlike the orb) — the /quota button is the only quota path. A quota-bearing Qrypt draw response parses cleanly through the same validator, but it is not wired into the draw display.
+- Verified: extracted script passes node --check; mock test 29/29 (quota-bearing responses for all three Workers, Qrypt 503 no-KV case, 200-without-quota case, parseQuota edge cases, all-fail fallback, static wiring checks); diff vs live v0.6.0 is quota display + version only. Live /quota endpoints were not called — the Qrypt Worker v2 is not deployed yet, so the live check waits for the deploy.
+
 ## v0.6.0 — 2026-12-03
 
 Qrypt takes v0.6.0 — it shipped first. QCi was also planned as v0.6.0; it renumbers to a later version once its 401 is resolved.
