@@ -71,4 +71,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.6.0 — 2026-12-03. See `CHANGELOG.md`.
+v0.6.1 — 2026-12-03. See `CHANGELOG.md`.
