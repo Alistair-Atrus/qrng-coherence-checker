@@ -225,6 +225,7 @@
             <button id="btnTest" type="button">Test connections</button>
             <button id="btnBaseline" type="button" class="primary">1 · Capture baseline</button>
             <button id="btnFocus" type="button" class="primary" disabled>2 · Run focus draw</button>
+            <button id="btnUsage" type="button">Check usage</button>
           </div>
           <div class="protocol" id="protocolBox">
             <b>Locked protocol.</b> Statistic fixed before any fetch: per source, bit-balance z on the raw bits
@@ -307,8 +308,8 @@
         <a href="https://beacon.nist.gov/beacon/2.0/chain/2/pulse/last" target="_blank" rel="noopener">NIST Beacon — chain 2</a> ·
         <a href="https://qrypt.com" target="_blank" rel="noopener">Qrypt — Atlas (EaaS)</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.6.0
-        <br />v0.6.0: Qrypt added as sixth live quantum source, via Worker proxy only, Atlas label, source checked per draw (qrypt_atlas only). v0.5.0: NIST Beacon chain 2 re-added after resuming (stalled about six days, removed in v0.2.2) — direct first, CORS *, stale after 2 minutes. v0.4.0: QbitSeed added as fourth live quantum source, via Worker proxy only, pool-served, source checked per draw (ibm_quantum only). v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.6.1
+        <br />v0.6.1: Check usage now shows Qrypt (Atlas) alongside ANU and QbitSeed — monthly counts read from the Workers without spending a draw; Qrypt shows “not counted yet” until the Worker counts. v0.6.0: Qrypt added as sixth live quantum source, via Worker proxy only, Atlas label, source checked per draw (qrypt_atlas only). v0.5.0: NIST Beacon chain 2 re-added after resuming (stalled about six days, removed in v0.2.2) — direct first, CORS *, stale after 2 minutes. v0.4.0: QbitSeed added as fourth live quantum source, via Worker proxy only, pool-served, source checked per draw (ibm_quantum only). v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
       </footer>
     </div>
     <script>
@@ -1077,12 +1078,63 @@
         svg.innerHTML = parts.join("");
       }
 
+      /* ---------- monthly usage check (no draw spent) ----------
+         GET /quota on the ANU, QbitSeed and Qrypt Workers returns the month's
+         counted usage without touching the upstream providers — the same
+         routes the Discord bot's ?quota reads. LfDR, NQSN and NIST have no
+         monthly limit and no counter, so there is nothing to check for them.
+         A failed or uncounted source is reported, never guessed: if the
+         Qrypt Worker has no KV binding it answers 503 and Qrypt shows
+         "not counted yet". The Qrypt limit (10240) is set by the Worker —
+         10 MB/month at 1 KiB per request on a 10 MiB reading (a decimal-MB
+         reading would be 9,765); the checker displays the Worker's figure
+         without recomputing it, so the count is a usage guide, not a
+         billing record. The daily Qrypt cap (1,000 requests/day) is not
+         tracked — monthly counting only, same as ANU and QbitSeed. */
+      var QUOTA_URLS = {
+        anu: "https://anu-qrng-proxy.alistairatrus.workers.dev/quota",
+        qbitseed: "https://qbitseed-qrng-proxy.alistairatrus.workers.dev/quota",
+        qrypt: "https://qrypt-qrng-proxy.alistairatrus.workers.dev/quota"
+      };
+      var QUOTA_NAMES = { anu: "ANU", qbitseed: "QbitSeed", qrypt: "Qrypt" };
+      function parseQuota(j) {
+        if (!j || typeof j !== "object") return null;
+        var q = j.quota;
+        if (!q || typeof q !== "object") return null;
+        var used = q.used, limit = q.limit, month = q.month;
+        if (typeof used !== "number" || typeof limit !== "number") return null;
+        if (Math.floor(used) !== used || Math.floor(limit) !== limit) return null;
+        if (used < 0 || limit <= 0 || used > limit) return null;
+        if (typeof month !== "string" || !/^\d{4}-\d{2}$/.test(month)) return null;
+        return { used: used, limit: limit, month: month };
+      }
+      function fetchQuota(id) {
+        return fetchT(QUOTA_URLS[id], {}, 15000).then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        }).then(function (j) {
+          var q = parseQuota(j);
+          if (!q) throw new Error("no count returned");
+          return { id: id, quota: q };
+        }).catch(function (e) { return { id: id, error: e && e.message ? e.message : String(e) }; });
+      }
+      function quotaLine(quota) {
+        var parts = [];
+        ["anu", "qbitseed", "qrypt"].forEach(function (id) {
+          var q = quota[id];
+          if (q) parts.push(QUOTA_NAMES[id] + " " + q.used + "/" + q.limit + " used · " + (q.limit - q.used) + " left (" + q.month + ")");
+        });
+        if (!parts.length) return "Quota: not counted yet — the Workers are not returning a count. This checker never guesses.";
+        return "Quota: " + parts.join(" · ");
+      }
+
       /* ---------- controls ---------- */
       var busy = false;
       function setBusy(b) {
         busy = b;
         $("btnTest").disabled = b; $("btnBaseline").disabled = b;
         $("btnFocus").disabled = b || !baseline;
+        $("btnUsage").disabled = b;
       }
       function say(html, isErr) {
         $("runLine").innerHTML = isErr ? '<span class="err">' + html + '</span>' : html;
@@ -1152,6 +1204,27 @@
         });
       });
 
+      $("btnUsage").addEventListener("click", function () {
+        if (busy) return; setBusy(true);
+        var btn = $("btnUsage");
+        btn.textContent = "Checking usage…";
+        say("Checking usage — reading the month's counts from the ANU, QbitSeed and Qrypt Workers (no draw spent)…");
+        Promise.all([fetchQuota("anu"), fetchQuota("qbitseed"), fetchQuota("qrypt")]).then(function (res) {
+          var quota = {};
+          res.forEach(function (r) { if (r.quota) quota[r.id] = r.quota; });
+          var html = "<b>Monthly usage — " + fmtTime(new Date()) + "</b><br>" + esc(quotaLine(quota)) + "<br>";
+          res.forEach(function (r) {
+            if (r.error) html += "<small>" + esc(QUOTA_NAMES[r.id]) + ": not counted yet — " + esc(r.error) + ". The other counts, if shown, are still real.</small><br>";
+          });
+          html += "<small>LfDR, NQSN and NIST have no monthly limit, so the Workers do not count them. The daily Qrypt cap (1,000 requests/day) is not tracked — monthly counting only, same as ANU and QbitSeed. This check spent no draw.</small>";
+          say(html);
+        }).then(function () {
+          btn.textContent = "Checked ✓";
+          setTimeout(function () { btn.textContent = "Check usage"; }, 1500);
+          setBusy(false);
+        });
+      });
+
       /* ---------- standalone copy ----------
          Serializes this exact page (code + styling, no session data, no typed
          keys — input values live in properties, which cloneNode does not copy)
@@ -1173,6 +1246,7 @@
         var bf = clone.querySelector("#btnFocus"); if (bf) bf.setAttribute("disabled", "");
         var bt = clone.querySelector("#btnTest"); if (bt) bt.removeAttribute("disabled");
         var bb = clone.querySelector("#btnBaseline"); if (bb) bb.removeAttribute("disabled");
+        var bu = clone.querySelector("#btnUsage"); if (bu) { bu.removeAttribute("disabled"); bu.textContent = "Check usage"; }
         var html = "<!doctype html>\n" + clone.outerHTML;
         var blob = new Blob([html], { type: "text/html" });
         var url = URL.createObjectURL(blob);
