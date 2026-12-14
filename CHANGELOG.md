@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.2 — 2026-12-14
+
+- Ko-fi support link added: "Support the tools: ko-fi.com/alistairatrus11" (https://ko-fi.com/alistairatrus11) in the page footer and README, so people can donate to support the tools. Footer version bumped; no draw, scoring, or usage code changed.
+
 ## v0.8.1 — 2026-12-14
 
 - Check usage now reads all five counted Workers: Outshift (counts by day, limit 195) and QCi (counts by month, limit as returned) join ANU, QbitSeed, and Qrypt, each line showing the period its Worker returns. The Outshift and QCi Workers gained quota counting 2026-12-13/14; heading is "Usage" rather than "Monthly usage" since Outshift is daily. Numbers are grouped (1,953,125).
