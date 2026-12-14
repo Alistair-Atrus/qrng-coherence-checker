@@ -4,6 +4,8 @@ Standalone multi-source QRNG coherence checker. It fetches real quantum random n
 
 Live site: https://alistair-atrus.github.io/qrng-coherence-checker/
 
+Support the tools: [ko-fi.com/alistairatrus11](https://ko-fi.com/alistairatrus11)
+
 ## Sources
 
 | Source | What it is | Key needed | Status, 2026-12-13 |
@@ -72,4 +74,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.8.1 — 2026-12-14. See `CHANGELOG.md`.
+v0.8.2 — 2026-12-14. See `CHANGELOG.md`.
