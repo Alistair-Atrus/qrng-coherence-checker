@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.1 — 2026-12-14
+
+- Check usage now reads all five counted Workers: Outshift (counts by day, limit 195) and QCi (counts by month, limit as returned) join ANU, QbitSeed, and Qrypt, each line showing the period its Worker returns. The Outshift and QCi Workers gained quota counting 2026-12-13/14; heading is "Usage" rather than "Monthly usage" since Outshift is daily. Numbers are grouped (1,953,125).
+- Over-limit counts display as-is with 0 left. ANU read 101/100 on 2026-12-14 and the old parser rejected any count past its limit, so ANU showed "not counted yet" despite a real count; a count past its limit is quota exhausted, not a parse failure.
+- Verified before push: extracted script passes `node --check`; quota parser and line rendering tested on the exact shipped functions, 14/14 — the five live /quota shapes read 2026-12-14 (ANU 101/100, QbitSeed 150/150, Qrypt 667/10240, Outshift 19/195 daily, QCi 2/1,953,125), negative/non-integer/bad-period/no-quota rejection, over-limit line flooring at 0 left, number grouping. Diff vs v0.8.0 reviewed: usage block, handler, footer, and docs only — no draw, scoring, or validation code touched. Live in-browser Check usage not yet exercised — verify on Pages after push.
+
 ## v0.8.0 — 2026-12-13
 
 - **Drop the old** (Alistair's ruling, orb first, then checker). Removed: the pooled main-six Stouffer figure, the captured-baseline ritual (locked baseline-then-focus two-phase protocol), the baseline shift, and α measured against the main figure. The pooled figure blurred own collapse with shared bits and could not say where a deviation lived; a captured baseline is just another live draw, itself open to its moment. Neither survives.
