@@ -185,11 +185,12 @@
         <h1>QRNG Coherence Checker</h1>
         <p class="lede">
           Every draw on this page is fetched live from a real quantum or public-beacon source —
-          <strong>nothing is generated, simulated, or filled in locally</strong>. Each quantum source is scored on its own,
-          then checked against the others: a deviation one source shows alone is drift; the same deviation,
-          in the same direction, in the same window, across independent laboratories is the coherence signal.
-          DRAND is included only as a non-quantum control — it never enters the combination, and its job is contrast:
-          if the quantum sources deviate together and DRAND does not, that strengthens a coherence claim; if all move
+          <strong>nothing is generated, simulated, or filled in locally</strong>. One draw, three readings:
+          the on-demand sources (ANU, LfDR, QbitSeed) collapse in response to your asking — your own collapse;
+          the shared sources (NQSN, NIST, Qrypt) are other collapses at the same moment, the same for every reader;
+          and the pre-generated pair (Outshift, QCi), whose bits collapsed before the question existed, is the baseline field
+          both are measured against. DRAND is included only as a non-quantum control — it never enters any tier, and its job is contrast:
+          if the live sources deviate together and DRAND does not, that strengthens a coherence claim; if all move
           together, it points at a shared artefact. A source that is down, stale, or key-gated is shown exactly as that — and if the view you are
           reading this in blocks the request before it ever leaves, that is shown as that too, never dressed up as a dead source.
         </p>
@@ -209,7 +210,7 @@
           <div class="field">
             <label for="intent">Intention for this check</label>
             <input type="text" id="intent" placeholder="State it plainly, in one line — e.g. Am I aligned with the move I am about to make?" autocomplete="off" />
-            <p class="hint">Labels the session and the log. It is never sent to any source — the sources return the same kind of draw for everyone; what differs is your baseline against your focus.</p>
+            <p class="hint">Labels the session and the log. It is never sent to any source — the sources return the same kind of draw for everyone; what differs is your own collapse against the baseline field.</p>
           </div>
           <div class="field">
             <label for="anuKey">ANU Quantum Numbers API key <span style="color:var(--ink-faint); font-weight:400;">(optional — Worker draws without it; fallback only)</span></label>
@@ -223,19 +224,22 @@
           </div>
           <div class="steps">
             <button id="btnTest" type="button">Test connections</button>
-            <button id="btnBaseline" type="button" class="primary">1 · Capture baseline</button>
-            <button id="btnFocus" type="button" class="primary" disabled>2 · Run focus draw</button>
+            <button id="btnDraw" type="button" class="primary">Run draw</button>
             <button id="btnUsage" type="button">Check usage</button>
           </div>
           <div class="protocol" id="protocolBox">
             <b>Locked protocol.</b> Statistic fixed before any fetch: per source, bit-balance z on the raw bits
-            (z = (ones − n/2) / √(n/4), two-sided p), plus a runs test. Cross-source: Stouffer Z = Σz / √k over
-            fresh quantum sources only (ANU, LfDR, NQSN, QbitSeed, NIST, Qrypt) — the main combination, unchanged so the trend stays
-            comparable with earlier readings. Cisco Outshift and QCi uQRNG are pre-generated sources: scored the same way per source, then combined
-            only with each other as a labelled pre-generated contrast pair (its own Stouffer Z, baseline and shift), never merged into the main
-            combination. DRAND is a non-quantum control and GCP 2.0 is a field readout — neither ever enters either combination.
-            Alignment: focus Stouffer Z minus baseline Stouffer Z, same session, same statistic, computed for main and contrast separately.
-            Stale, duplicate, or failed samples are excluded from the combination and named — never silently dropped.
+            (z = (ones − n/2) / √(n/4), two-sided p), plus a runs test. One draw, no captured baseline:
+            the pre-generated pair (Cisco Outshift + QCi uQRNG) is the baseline field — its bits collapsed before the
+            question existed, so there is nothing to capture and nothing the asking can have imprinted.
+            Cross-source, each tier combines by Stouffer Z = Σz / √k over its own fresh sources only:
+            Z_live over the on-demand sources (ANU, LfDR, QbitSeed — your own collapse),
+            Z_shared over the shared sources (NQSN, NIST, Qrypt — other collapses at the same moment),
+            and pair Z over the pre-generated pair. Headline alignment α_live = |Z_live − pair Z|,
+            with α_shared = |Z_shared − pair Z| beside it, all from the same draw.
+            There is no pooled main figure: it blurred own collapse with shared bits, so it was dropped (v0.8.0).
+            DRAND is a non-quantum control and GCP 2.0 is a field readout — neither ever enters any tier.
+            Stale, duplicate, or failed samples are excluded from their tier and named — never silently dropped.
           </div>
           <p class="runline" id="runLine" aria-live="polite"></p>
           <div class="standalone" id="standaloneBox">
@@ -250,26 +254,18 @@
         </div>
       </section>
 
-      <section aria-labelledby="base-h">
+      <section aria-labelledby="draw-h">
         <div class="sec-head">
-          <h2 id="base-h">Baseline draw</h2>
-          <span class="note" id="baseWhen"></span>
+          <h2 id="draw-h">Draw</h2>
+          <span class="note" id="drawWhen"></span>
         </div>
-        <div class="draws" id="baseDraws"><div class="empty">No baseline captured yet — this is your field state before focus, taken with the same sources and the same statistic.</div></div>
-      </section>
-
-      <section aria-labelledby="focus-h">
-        <div class="sec-head">
-          <h2 id="focus-h">Focus draw</h2>
-          <span class="note" id="focusWhen"></span>
-        </div>
-        <div class="draws" id="focusDraws"><div class="empty">No focus draw yet. Capture a baseline first, hold your intention, then run the focus draw.</div></div>
+        <div class="draws" id="drawDraws"><div class="empty">No draw yet. State your intention, hold it, then run the draw — the pre-generated pair is the baseline field, so there is no baseline to capture first.</div></div>
       </section>
 
       <section aria-labelledby="verdict-h">
         <div class="sec-head"><h2 id="verdict-h">Coherence &amp; alignment</h2></div>
         <div class="panel" id="verdictPanel">
-          <p class="empty" style="border:none; padding:6px 0;">Complete a baseline and a focus draw to read cross-source coherence and your baseline → focus shift.</p>
+          <p class="empty" style="border:none; padding:6px 0;">Run a draw to read your own collapse (live tier) and the shared tier against the baseline field (pre-generated pair).</p>
         </div>
       </section>
 
@@ -278,30 +274,31 @@
           <h2 id="log-h">Session log</h2>
           <span class="note">One draw proves nothing. The trend across draws is the signal.</span>
         </div>
-        <svg id="trend" viewBox="0 0 640 150" role="img" aria-label="Trend of focus Stouffer Z (main, solid) and pre-generated contrast Z (dashed) across this session's checks" style="display:none;"></svg>
+        <svg id="trend" viewBox="0 0 640 150" role="img" aria-label="Trend of alpha_live (solid) and alpha_shared (dashed) across this session's checks" style="display:none;"></svg>
         <div class="log" id="logList"><div class="empty">No completed checks yet this session.</div></div>
       </section>
 
       <section aria-labelledby="method-h">
         <div class="sec-head"><h2 id="method-h">How to read this</h2></div>
         <div class="method">
-          <p><b>The statistic.</b> For a fair source, half the bits are 1. The z-score measures how far a sample sits from that half, in standard deviations. |z| under ~1 is ordinary fluctuation; past 1.96 is the conventional p &lt; .05 line; past 2.58, p &lt; .01. With 512 bits, a real effect of a few parts in ten thousand — the scale reported by field-consciousness work — is far below what one draw can resolve. That is why the checker combines sources and accumulates a session trend instead of pronouncing on a single draw.</p>
-          <p><b>Coherence.</b> Stouffer's method adds the per-source z-scores and divides by √k. Independent sources drifting randomly cancel out; sources deviating together, same direction, same window, reinforce. That reinforcement — not any single source's excursion — is what this page calls coherence.</p>
-          <p><b>Pre-generated contrast.</b> Cisco Outshift and QCi uQRNG serve numbers generated before the request — Outshift from a stored list (Cisco's own offer description says the numbers are pre-generated, not generated on demand), QCi from a cache of photonic uQRNG output deleted after use. Their bits collapsed earlier, elsewhere, so they never enter the main Stouffer combination, which stays over the original six sources and comparable with every earlier reading. Instead the pair carries its own combined readout — contrast Z, baseline, and shift — shown alongside the main figures and plotted as the dashed series in the trend. If coherence appears in the live pool and not in the pre-generated pair, that difference is itself data; keeping them separate is what makes it visible.</p>
-          <p><b>Alignment.</b> Your baseline is the field readout taken before focus, under the same protocol. The shift from baseline to focus, repeated across sessions, is the alignment measure. A single positive shift is a data point; a consistent direction across many checks is a pattern.</p>
-          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU via its Worker route with no key pasted (a pasted key is only a direct fallback), and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. NIST is a beacon too — chain 2, one 512-bit pulse per minute, same pulse for everyone that minute. When a sample predates your draw, it is flagged stale and excluded from the combination — for NQSN and NIST, any pulse older than 2 minutes at fetch time is stale. Qrypt is different again: it is served via its Worker from the Atlas EaaS endpoint, and whether that endpoint is a per-request live draw or a pool is not yet established — so it is labelled Atlas and is not called a live draw.</p>
+          <p><b>The statistic.</b> For a fair source, half the bits are 1. The z-score measures how far a sample sits from that half, in standard deviations. |z| under ~1 is ordinary fluctuation; past 1.96 is the conventional p &lt; .05 line; past 2.58, p &lt; .01. With 512 bits, a real effect of a few parts in ten thousand — the scale reported by field-consciousness work — is far below what one draw can resolve. That is why the checker combines sources within each tier and accumulates a session trend instead of pronouncing on a single draw.</p>
+          <p><b>Coherence, per tier.</b> Stouffer's method adds the per-source z-scores within a tier and divides by √k. Independent sources drifting randomly cancel out; sources deviating together, same direction, same window, reinforce. That reinforcement — not any single source's excursion — is what this page calls coherence, and it is now read per tier rather than pooled: Z_live for the on-demand sources, Z_shared for the shared sources, pair Z for the pre-generated pair. Until v0.7.0 the six non-pair sources were also pooled into one main Stouffer figure; v0.8.0 dropped it, because a pooled figure cannot say whether a deviation lives in your own collapse or in bits every reader shared — and that distinction is the measurement.</p>
+          <p><b>The baseline field.</b> Cisco Outshift and QCi uQRNG serve numbers generated before the request — Outshift from a stored list (Cisco's own offer description says the numbers are pre-generated, not generated on demand), QCi from a cache of photonic uQRNG output deleted after use. Their bits collapsed earlier, elsewhere, before the question existed — which makes the pair the one sample in the draw guaranteed un-imprinted by the asking, and therefore the baseline itself. Earlier versions captured a baseline draw first and measured a focus draw against it; that ritual is dropped, because a captured baseline is just another live draw, itself open to the field state of its moment. The pair needs no capturing. Its combined readout is pair Z, and alignment is measured against it within the same draw. If coherence appears in the live tier and not against the pair, that difference is itself data; keeping the pair separate is what makes it visible.</p>
+          <p><b>Live and shared tiers.</b> Live bits and shared bits are different claims, and the math says so. The live tier — ANU, LfDR, QbitSeed — is drawn on demand for this reading alone: the collapse or assignment happens in response to the asking, so these are the only bits that can carry an imprint specific to you and your question — your own collapse. The shared tier — NQSN and NIST beacon pulses, Qrypt pool-sampled bytes — serves bits generated independent of the asking, identical or buffered across every reader in the window: other collapses at the same moment. If they deviate, it is global or coincidence, not personal. Each tier is the same Stouffer form over its own fresh members, shown with its n and named exclusions; no weights are invented, and no pooled figure averages the tiers back together. One honest consequence: when monthly quotas run out, as ANU and QbitSeed do each December, Z_live may rest on LfDR alone; the displayed n makes that visible rather than hiding it inside a pool.</p>
+          <p><b>Alignment.</b> The headline figure is α_live = |Z_live − pair Z|, both from the same draw: your own collapse measured against the baseline field. Beside it, α_shared = |Z_shared − pair Z| measures the other collapses at the same moment against the same baseline — so a window where α_live stands out and α_shared does not reads differently from one where both move, and that difference is the point of keeping them apart. A single reading is a data point; a consistent direction across many checks is a pattern, which is why α_live and α_shared accumulate in the session log and trend. When neither pre-generated source is fresh in the draw, both α figures are reported unavailable rather than estimated; each is likewise unavailable when no source of its tier is fresh.</p>
+          <p><b>Cadence limits, stated plainly.</b> ANU and LfDR return a fresh, private, on-demand sample per request — ANU via its Worker route with no key pasted (a pasted key is only a direct fallback), and LfDR with no key via its Worker route. NQSN is different: it is a beacon, not on-demand per user — it publishes one 512-bit pulse per minute and everyone gets the same pulse for that minute. NIST is a beacon too — chain 2, one 512-bit pulse per minute, same pulse for everyone that minute. When a sample predates your draw, it is flagged stale and excluded from its tier — for NQSN and NIST, any pulse older than 2 minutes at fetch time is stale. Qrypt is different again: it is served via its Worker from the Atlas EaaS endpoint and is pool-sampled — the Atlas source generates continuously and each request samples from a large replenishing buffered pool, so the bytes are fresh but were generated before the request. It is labelled Atlas and is not called a per-request live draw.</p>
           <p><b>Provenance.</b> Every sample card carries its source timestamp and the SHA-256 hash of the exact raw bytes scored, so any draw can be re-fetched from the source and verified byte for byte.</p>
           <p><b>Routes.</b> Each public source is fetched direct first. If the browser refuses or the endpoint stalls, the checker retries through public relays (allorigins, then codetabs) that return the source's response body verbatim. The route that served a sample is named on its card; a relay can carry the source's bytes but never create them, and the hash is the check. A GCP token is fetched direct only, because a relay cannot forward an Authorization header. ANU, LfDR, NQSN, QbitSeed and Qrypt are the exceptions: their Worker proxy routes are tried first, as described below — for ANU, the pasted-key direct fetch to ANU is the fallback after the Worker. QbitSeed is Worker-only: its live API needs a Bearer key held as a Cloudflare secret on the Worker, so there is no direct or relay fallback for it. Qrypt is Worker-only too: its EaaS API needs a Bearer token held as a Cloudflare secret on the Worker, so there is no direct or relay fallback for it either. NIST is the exception in the other direction: it sends CORS <span class="mono">*</span>, so it is fetched direct first, then the relays — no Worker is needed or used for it.</p>
           <p><b>“Blocked here” is not “down.”</b> When every route to a source is refused before any reply arrives — no HTTP status, nothing — the checker reports <b>Blocked here</b>, not Down. That verdict describes the viewing environment: an embedded preview that refuses all cross-origin requests blocks the relays exactly as it blocks the sources, so from inside it, no source's real status can be known. The remedy is the standalone copy in the Session panel: the identical checker saved as a file and opened in a normal browser tab or as a local file, where the requests run from your browser directly. A “Blocked here” card is never evidence against a source.</p>
           <p><b>Two different keys.</b> The ANU key and the GCP token are unrelated credentials from two different organizations. The ANU key (from quantumnumbers.anu.edu.au) is now only an optional fallback for ANU's on-demand draws — the Worker route needs no pasted key — and it unlocks nothing else; the GCP token (from gcp2.net) unlocks the netvar readout and nothing else. Pasting one into the other's place — or expecting one to clear the other's card — cannot work, so the checker keeps them in separate, labelled fields and reports each gate separately.</p>
           <p><b>ANU, via Worker.</b> ANU Quantum Numbers serves quantum vacuum fluctuations from Canberra, on demand, 64 bytes per draw. The checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every ANU card and sample — parsing the same <span class="mono">{success:true, data:[64 uint8]}</span> shape as a direct draw. The Worker holds the ANU key as a Cloudflare secret, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live. If the Worker returns an error (including 500 “ANU key not configured” or 502), the checker falls through to the direct route instead of failing the draw: a pasted key, if you have entered one, is sent only to <span class="mono">api.quantumnumbers.anu.edu.au</span> as before, and pasting one does not raise ANU's 100-requests/month free-tier quota. Only if both routes fail is ANU shown Down/Blocked, never faked.</p>
           <p><b>LfDR, via Worker.</b> LfDR.de serves ID Quantique Quantis quantum hardware, on demand, with no key. Its endpoint locks CORS to <span class="mono">https://lfdr.de</span> only, so a direct browser fetch from any other origin is blocked by design. The checker therefore tries its Cloudflare Worker proxy first — labelled “via Worker” on every LfDR card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs) if the Worker fails. The Worker and a relay return the source's response verbatim — neither can create a draw — and the SHA-256 hash on the sample is how the bytes are verified. If every route fails, LfDR is shown as blocked / relay-only, never as a faked or substituted draw.</p>
-          <p><b>NQSN Beacon, via Worker.</b> The NQSN Beacon (Singapore), operated by NQSN / Centre for Quantum Technologies, NUS, publishes NIST Beacon 2.0 pulses from S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG — chain 1, 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. Its endpoint sends no CORS header, so the checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every NQSN card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the Stouffer combination, never trusted silently. If every route fails, NQSN is shown as blocked / relay-only, never as a faked or substituted draw.</p>
-          <p><b>NIST Beacon, direct.</b> The NIST Randomness Beacon, chain 2, publishes NIST Beacon 2.0 pulses — 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. It was removed from the checker in v0.2.2 after stalling for about two days (last pulse 2044989, 2026-11-26 18:08 UTC, not advancing), and it stayed stalled for about six days before resuming on 2026-12-02 — verified live that day at pulse 2046971, 23:25 UTC, fresh within the minute. That outage is the reason it is back with the stale check, not on blind trust: it is fetched direct first, because NIST sends CORS <span class="mono">*</span> — no Worker is needed — and falls back to the public relays (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the Stouffer combination, never trusted silently. If every route fails, NIST is shown as blocked / relay-only, never as a faked or substituted draw.</p>
+          <p><b>NQSN Beacon, via Worker.</b> The NQSN Beacon (Singapore), operated by NQSN / Centre for Quantum Technologies, NUS, publishes NIST Beacon 2.0 pulses from S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG — chain 1, 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. Its endpoint sends no CORS header, so the checker tries its Cloudflare Worker proxy first — labelled “via Worker” on every NQSN card and sample — and falls back to the direct attempt and then its public relay routes (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the shared tier, never trusted silently. If every route fails, NQSN is shown as blocked / relay-only, never as a faked or substituted draw.</p>
+          <p><b>NIST Beacon, direct.</b> The NIST Randomness Beacon, chain 2, publishes NIST Beacon 2.0 pulses — 512 bits per pulse, one pulse per minute, public, no key, no signup. It is a beacon, not on-demand per user: everyone gets the same pulse for that minute. It was removed from the checker in v0.2.2 after stalling for about two days (last pulse 2044989, 2026-11-26 18:08 UTC, not advancing), and it stayed stalled for about six days before resuming on 2026-12-02 — verified live that day at pulse 2046971, 23:25 UTC, fresh within the minute. That outage is the reason it is back with the stale check, not on blind trust: it is fetched direct first, because NIST sends CORS <span class="mono">*</span> — no Worker is needed — and falls back to the public relays (allorigins, then codetabs), parsing the same NIST 2.0 pulse format (<span class="mono">localRandomValue</span>, with <span class="mono">pulseIndex</span> and <span class="mono">timeStamp</span> for provenance). If the pulse is older than 2 minutes at fetch time it is flagged stale and excluded from the shared tier, never trusted silently. If every route fails, NIST is shown as blocked / relay-only, never as a faked or substituted draw.</p>
           <p><b>QbitSeed, via Worker.</b> QbitSeed serves quantum randomness from an IBM Quantum Heron QPU topping up an entropy reservoir — pool-served, not a per-request live draw — with an Ed25519-signed certificate per draw. The checker tries its Cloudflare Worker proxy only — labelled “via Worker” on every QbitSeed card and sample — because the live API needs a Bearer key, held as a Cloudflare secret on the Worker, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live, and there is no direct or relay fallback. The Worker returns only draws whose <span class="mono">source</span> field reads <span class="mono">ibm_quantum</span>, and the checker re-checks that field itself before scoring: a <span class="mono">simulated</span> or <span class="mono">classical_failover</span> draw is rejected and excluded, never counted as quantum. Free tier 150 requests/month, one draw per request. If the Worker route fails, QbitSeed is shown Down/Blocked, never faked.</p>
-          <p><b>Qrypt, via Worker.</b> Qrypt Entropy-as-a-Service serves quantum entropy from the Atlas QRNG (Oak Ridge National Laboratory lineage, four quantum sources XOR-combined, NIST SP 800-90B ESV validated), 1 KiB per request, of which the checker scores the first 64 bytes. The checker tries its Cloudflare Worker proxy only — labelled “via Worker” on every Qrypt card and sample — because the EaaS API needs a Bearer token, held as a Cloudflare secret on the Worker, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live, and there is no direct or relay fallback. The Worker returns only draws whose <span class="mono">source</span> field reads <span class="mono">qrypt_atlas</span>, and the checker re-checks that field itself before scoring: any other source value is rejected and excluded, never counted as quantum. Whether the EaaS endpoint is a per-request live draw or a pool is not yet established, so Qrypt is labelled Atlas and is not called a live draw. Free tier 10 MB/month, 1,000 requests/day, one draw per request. If the Worker route fails, Qrypt is shown Down/Blocked, never faked.</p>
-          <p><b>Outshift and QCi, via Worker — pre-generated contrast.</b> Both are fetched via their Cloudflare Worker proxies only — labelled “via Worker” on every card and sample — because their APIs need keys held as Cloudflare secrets on the Workers, server-side only: never in this page, the repo, or the browser, with no direct or relay fallback. The checker re-checks each draw's <span class="mono">source</span> field before scoring (<span class="mono">outshift_pregen</span> for Outshift, <span class="mono">qci</span> for QCi); any other value is rejected and excluded by name. Both were verified live on 2026-12-13. If a Worker route fails, that source is shown Down/Blocked, never faked, and the contrast readout is computed over whichever of the pair is fresh — or reported not computable when neither is.</p>
-          <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters the Stouffer combination. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
+          <p><b>Qrypt, via Worker.</b> Qrypt Entropy-as-a-Service serves quantum entropy from the Atlas QRNG (Oak Ridge National Laboratory lineage, four quantum sources XOR-combined, NIST SP 800-90B ESV validated), 1 KiB per request, of which the checker scores the first 64 bytes. The checker tries its Cloudflare Worker proxy only — labelled “via Worker” on every Qrypt card and sample — because the EaaS API needs a Bearer token, held as a Cloudflare secret on the Worker, server-side only: it is never in this page, the repo, or the browser, so the checker works with no key pasted at all when the Worker is live, and there is no direct or relay fallback. The Worker returns only draws whose <span class="mono">source</span> field reads <span class="mono">qrypt_atlas</span>, and the checker re-checks that field itself before scoring: any other source value is rejected and excluded, never counted as quantum. The Atlas source generates continuously and clients sample small portions from a large replenishing pool, so each draw returns fresh pool bytes generated before the request and buffered — pool-sampled, settled from Qrypt's own docs on 2026-12-03 — so Qrypt is labelled Atlas and is not called a per-request live draw. Free tier 10 MB/month, 1,000 requests/day, one draw per request. If the Worker route fails, Qrypt is shown Down/Blocked, never faked.</p>
+          <p><b>Outshift and QCi, via Worker — the baseline-field pair.</b> Both are fetched via their Cloudflare Worker proxies only — labelled “via Worker” on every card and sample — because their APIs need keys held as Cloudflare secrets on the Workers, server-side only: never in this page, the repo, or the browser, with no direct or relay fallback. The checker re-checks each draw's <span class="mono">source</span> field before scoring (<span class="mono">outshift_pregen</span> for Outshift, <span class="mono">qci</span> for QCi); any other value is rejected and excluded by name. Both were verified live on 2026-12-13. If a Worker route fails, that source is shown Down/Blocked, never faked, and pair Z is computed over whichever of the pair is fresh — or reported not computable when neither is, in which case both α figures are unavailable for that draw.</p>
+          <p><b>DRAND, the control.</b> Control — non-quantum (DRAND, distributed BLS threshold beacon). DRAND publishes a fresh signed round roughly every 30 seconds, with <span class="mono">previous_signature</span> chaining each round to the last. It is not quantum, not a QRNG, and never enters any tier. Read it as contrast only: quantum sources deviating together while DRAND stays ordinary strengthens a coherence claim; quantum sources and DRAND all moving together, same direction, points at a shared artefact — timing, scoring, or environment — rather than a field effect.</p>
         </div>
       </section>
 
@@ -312,11 +309,11 @@
         <a href="https://www.qbitseed.com/" target="_blank" rel="noopener">QbitSeed — IBM Quantum (pool-served)</a> ·
         <a href="https://beacon.nist.gov/beacon/2.0/chain/2/pulse/last" target="_blank" rel="noopener">NIST Beacon — chain 2</a> ·
         <a href="https://qrypt.com" target="_blank" rel="noopener">Qrypt — Atlas (EaaS)</a> ·
-        <a href="https://qrng.outshift.com" target="_blank" rel="noopener">Cisco Outshift (pre-generated contrast)</a> ·
-        <a href="https://quantumcomputinginc.com" target="_blank" rel="noopener">QCi uQRNG (pre-generated contrast)</a> ·
+        <a href="https://qrng.outshift.com" target="_blank" rel="noopener">Cisco Outshift (pre-generated pair)</a> ·
+        <a href="https://quantumcomputinginc.com" target="_blank" rel="noopener">QCi uQRNG (pre-generated pair)</a> ·
         <a href="https://drand.love" target="_blank" rel="noopener">DRAND (control, non-quantum)</a> ·
-        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.7.0
-        <br />v0.7.0: Cisco Outshift and QCi uQRNG added as a labelled pre-generated contrast pair, via Worker proxies only, source checked per draw — own contrast Z, baseline and shift, never merged into the main Stouffer combination, which stays over the original six sources. v0.6.1: Check usage now shows Qrypt (Atlas) alongside ANU and QbitSeed — monthly counts read from the Workers without spending a draw; Qrypt shows “not counted yet” until the Worker counts. v0.6.0: Qrypt added as sixth live quantum source, via Worker proxy only, Atlas label, source checked per draw (qrypt_atlas only). v0.5.0: NIST Beacon chain 2 re-added after resuming (stalled about six days, removed in v0.2.2) — direct first, CORS *, stale after 2 minutes. v0.4.0: QbitSeed added as fourth live quantum source, via Worker proxy only, pool-served, source checked per draw (ibm_quantum only). v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
+        <a href="https://gcp2.net" target="_blank" rel="noopener">GCP 2.0</a> · Checker v0.8.0
+        <br />v0.8.0: drop the old — the pooled main Stouffer figure, the captured-baseline ritual and baseline shift, and α against the main figure are removed. One draw: pair (Outshift + QCi) as baseline field, live tier (ANU, LfDR, QbitSeed) as own collapse, shared tier (NQSN, NIST, Qrypt) as other collapses at the same moment; headline α_live = |Z_live − pair Z| with α_shared = |Z_shared − pair Z| beside it, trend following the α figures. (v0.7.1 — pair-as-baseline and tiered decomposition alongside the main figure — was staged but never shipped; it is superseded by this version, which carries its tiers and α definitions forward and drops the rest.) v0.7.0: Cisco Outshift and QCi uQRNG added as a labelled pre-generated contrast pair, via Worker proxies only, source checked per draw — own contrast Z, baseline and shift, never merged into the main Stouffer combination, which stays over the original six sources. v0.6.1: Check usage now shows Qrypt (Atlas) alongside ANU and QbitSeed — monthly counts read from the Workers without spending a draw; Qrypt shows “not counted yet” until the Worker counts. v0.6.0: Qrypt added as sixth live quantum source, via Worker proxy only, Atlas label, source checked per draw (qrypt_atlas only). v0.5.0: NIST Beacon chain 2 re-added after resuming (stalled about six days, removed in v0.2.2) — direct first, CORS *, stale after 2 minutes. v0.4.0: QbitSeed added as fourth live quantum source, via Worker proxy only, pool-served, source checked per draw (ibm_quantum only). v0.3.1: ANU Quantum Numbers now fetched via Worker proxy first, pasted-key direct as fallback — key optional. v0.3.0: NQSN Beacon (Singapore) added as third live quantum source, via Worker proxy. v0.2.2: NIST and CURBy removed for staleness.
       </footer>
     </div>
     <script>
@@ -466,9 +463,9 @@
          live as Cloudflare secrets on the Workers, never in this page, and
          there is no direct or relay fallback. Both serve pre-generated
          numbers (Outshift from a stored list, QCi from a cache deleted after
-         use), so they form a labelled pre-generated contrast pair with their
-         own combined readout; they never enter the main Stouffer combination,
-         which stays over the original six sources for trend comparability. */
+         use), so together they are the baseline field: combined only with
+         each other as pair Z, the reference the live and shared tiers are
+         measured against (alpha_live, alpha_shared). */
       var OUTSHIFT_WORKER_URL = "https://outshift-qrng-proxy.alistairatrus.workers.dev/outshift";
       function routesForOutshift() {
         return [{ name: "via Worker", url: OUTSHIFT_WORKER_URL, ms: 30000 }];
@@ -516,7 +513,7 @@
       /* Each fetcher resolves to {bytes, sampleTime, ref, note} or throws Error with a plain reason. */
       var SOURCES = [
         {
-          id: "anu", name: "ANU Quantum Numbers", short: "ANU",
+          id: "anu", tier: "live", name: "ANU Quantum Numbers", short: "ANU",
           basis: "Quantum fluctuations of the vacuum, measured live in Canberra — a fresh, private, on-demand sample per request. Fetched via Worker first: the Worker holds the ANU key as a Cloudflare secret server-side, so no key needs to be pasted. Falls back to the direct fetch with your pasted key (if any) if the Worker fails.",
           endpoint: "api.quantumnumbers.anu.edu.au",
           fetch: function (key, onRoute) {
@@ -567,7 +564,7 @@
           }
         },
         {
-          id: "lfdr", name: "LfDR — Quantis QRNG", short: "LfDR",
+          id: "lfdr", tier: "live", name: "LfDR — Quantis QRNG", short: "LfDR",
           basis: "ID Quantique Quantis hardware, hosted by LfDR.de — a fresh, private, on-demand sample per request. No key. Fetched via Worker first: lfdr.de locks CORS to its own origin, so direct fetch is blocked by design and every sample arrives via a labelled route — the Worker proxy first, then direct, then the public relays as fallback.",
           endpoint: "lfdr.de/qrng_api/qrng?length=64&format=HEX",
           relayOnly: true,
@@ -589,7 +586,7 @@
           }
         },
         {
-          id: "nqsn", name: "NQSN Beacon — Singapore", short: "NQSN",
+          id: "nqsn", tier: "shared", name: "NQSN Beacon — Singapore", short: "NQSN",
           basis: "S-Fifteen Instruments QRNGs (vacuum fluctuations, homodyne detection) plus a source-device-independent QRNG, operated by NQSN / Centre for Quantum Technologies, NUS — NIST Beacon 2.0 format, chain 1, 512 bits per pulse, one pulse per minute, public, no key. Beacon — not on-demand per user: everyone gets the same pulse for that minute. Fetched via Worker first, then direct, then the public relays as fallback. A pulse older than 2 minutes at fetch time is flagged stale and excluded from the combination.",
           endpoint: "quantum-entropy.sg/beacon/2.0/pulse/last/",
           staleAfterMs: 2 * 60 * 1000,
@@ -616,7 +613,7 @@
           }
         },
         {
-          id: "qbitseed", name: "QbitSeed — IBM Quantum", short: "QbitSeed",
+          id: "qbitseed", tier: "live", name: "QbitSeed — IBM Quantum", short: "QbitSeed",
           basis: "IBM Quantum Heron QPU topping up an entropy reservoir — pool-served, not a per-request live draw: the bits come from a quantum reservoir, and each draw carries an Ed25519-signed certificate. Fetched via Worker only: the Worker holds the QbitSeed API key as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads ibm_quantum are scored — a simulated or classical_failover draw is rejected and excluded, never counted as quantum. Free tier 150 requests/month, one draw per request.",
           endpoint: "qbitseed-api-production.up.railway.app/random (via Worker)",
           fetch: function (key, onRoute) {
@@ -638,7 +635,7 @@
           }
         },
         {
-          id: "nist", name: "NIST Randomness Beacon — chain 2", short: "NIST",
+          id: "nist", tier: "shared", name: "NIST Randomness Beacon — chain 2", short: "NIST",
           basis: "NIST Beacon 2.0, chain 2 — 512 bits per pulse, one pulse per minute, public, no key. Beacon — not on-demand per user: everyone gets the same pulse for that minute. Fetched direct first (NIST sends CORS *), then the public relays as fallback; no Worker is used. Removed in v0.2.2 after stalling for about two days, and stalled for about six days in total before resuming on 2026-12-02 — so a pulse older than 2 minutes at fetch time is flagged stale and excluded from the combination, never trusted silently.",
           endpoint: "beacon.nist.gov/beacon/2.0/chain/2/pulse/last",
           staleAfterMs: 2 * 60 * 1000,
@@ -665,8 +662,8 @@
           }
         },
         {
-          id: "qrypt", name: "Qrypt — Atlas (EaaS)", short: "Qrypt",
-          basis: "Qrypt Entropy-as-a-Service, Atlas QRNG (Oak Ridge National Laboratory lineage, four quantum sources XOR-combined, NIST SP 800-90B ESV validated) — 1 KiB per request, of which the checker scores the first 64 bytes. Fetched via Worker only: the Worker holds the Qrypt API key as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads qrypt_atlas are scored — any other source value is rejected and excluded, never counted as quantum. Whether the EaaS endpoint is a per-request live draw or a pool is not yet established, so Qrypt is labelled Atlas and is not called a live draw. Free tier 10 MB/month, 1,000 requests/day, one draw per request.",
+          id: "qrypt", tier: "shared", name: "Qrypt — Atlas (EaaS)", short: "Qrypt",
+          basis: "Qrypt Entropy-as-a-Service, Atlas QRNG (Oak Ridge National Laboratory lineage, four quantum sources XOR-combined, NIST SP 800-90B ESV validated) — 1 KiB per request, of which the checker scores the first 64 bytes. Fetched via Worker only: the Worker holds the Qrypt API key as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads qrypt_atlas are scored — any other source value is rejected and excluded, never counted as quantum. The Atlas source generates continuously and clients sample from a large replenishing buffered pool, so a draw is pool-sampled — fresh bytes generated before the request (settled from Qrypt's own docs, 2026-12-03) — and Qrypt is labelled Atlas, not called a per-request live draw. Free tier 10 MB/month, 1,000 requests/day, one draw per request.",
           endpoint: "api-eus.qrypt.com/api/v1/quantum-entropy (via Worker)",
           fetch: function (key, onRoute) {
             return fetchJsonRoutes(routesForQrypt(), onRoute)
@@ -681,7 +678,7 @@
                   sampleTime: new Date(),
                   ref: "Atlas draw",
                   via: got.via,
-                  note: "Atlas (EaaS) — whether the endpoint is a per-request live draw or a pool is not yet established, so this is labelled Atlas, not a live draw. Via Worker — the Worker proxy called Qrypt server-side using the API key held as a Cloudflare secret (never in this page) and returned this draw verbatim; it returns only source qrypt_atlas draws, and the checker re-checks that field before scoring. The hash verifies the bytes."
+                  note: "Atlas (EaaS) — pool-sampled: the Atlas source generates continuously into a replenishing buffered pool, so these bytes were generated before the request; labelled Atlas, not a per-request live draw. Via Worker — the Worker proxy called Qrypt server-side using the API key held as a Cloudflare secret (never in this page) and returned this draw verbatim; it returns only source qrypt_atlas draws, and the checker re-checks that field before scoring. The hash verifies the bytes."
                 };
               });
           }
@@ -689,7 +686,7 @@
         {
           id: "outshift", name: "Cisco Outshift — pre-generated", short: "Outshift",
           contrast: true,
-          basis: "Cisco Outshift QRNG (vacuum-fluctuation hardware) — pre-generated, not a live draw: Cisco's own offer description states the numbers are pre-generated and served from a stored list, not generated on demand. Fetched via Worker only: the Worker holds the Outshift API key as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads outshift_pregen are scored. Outshift is one half of the pre-generated contrast pair: it is scored on its own and combined only with QCi in the contrast readout, never entered into the main Stouffer combination. Evaluation tier: 100,000 bits/day.",
+          basis: "Cisco Outshift QRNG (vacuum-fluctuation hardware) — pre-generated, not a live draw: Cisco's own offer description states the numbers are pre-generated and served from a stored list, not generated on demand. Fetched via Worker only: the Worker holds the Outshift API key as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads outshift_pregen are scored. Outshift is one half of the pre-generated pair — the baseline field: it is scored on its own and combined only with QCi as pair Z, the reference the live and shared tiers are measured against. Evaluation tier: 100,000 bits/day.",
           endpoint: "api.qrng.outshift.com (via Worker)",
           fetch: function (key, onRoute) {
             return fetchJsonRoutes(routesForOutshift(), onRoute)
@@ -704,7 +701,7 @@
                   sampleTime: new Date(),
                   ref: "pre-generated block",
                   via: got.via,
-                  note: "Pre-generated — Cisco serves numbers generated in advance from a stored list, so this block collapsed before the request; it is scored only in the pre-generated contrast readout, never in the main Stouffer combination. Via Worker — the Worker proxy called Outshift server-side using the API key held as a Cloudflare secret (never in this page) and returned this draw verbatim; the checker re-checks the source field before scoring. The hash verifies the bytes."
+                  note: "Pre-generated — Cisco serves numbers generated in advance from a stored list, so this block collapsed before the request; it is scored only in the baseline-field pair readout (pair Z), never in a tier. Via Worker — the Worker proxy called Outshift server-side using the API key held as a Cloudflare secret (never in this page) and returned this draw verbatim; the checker re-checks the source field before scoring. The hash verifies the bytes."
                 };
               });
           }
@@ -712,7 +709,7 @@
         {
           id: "qci", name: "QCi uQRNG — pre-generated", short: "QCi",
           contrast: true,
-          basis: "Quantum Computing Inc. uQRNG (photonic chip) — pre-generated, not a live draw: QCi's API serves numbers from a cache of photonic uQRNG output, deleted after use, so the bits were generated before the request. Fetched via Worker only: the Worker holds the QCi API token as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads qci are scored. QCi is one half of the pre-generated contrast pair: it is scored on its own and combined only with Outshift in the contrast readout, never entered into the main Stouffer combination.",
+          basis: "Quantum Computing Inc. uQRNG (photonic chip) — pre-generated, not a live draw: QCi's API serves numbers from a cache of photonic uQRNG output, deleted after use, so the bits were generated before the request. Fetched via Worker only: the Worker holds the QCi API token as a Cloudflare secret server-side, so no key needs to be pasted and no direct or relay fallback exists. Only draws whose source field reads qci are scored. QCi is one half of the pre-generated pair — the baseline field: it is scored on its own and combined only with Outshift as pair Z, the reference the live and shared tiers are measured against.",
           endpoint: "api.qci-prod.com (via Worker)",
           fetch: function (key, onRoute) {
             return fetchJsonRoutes(routesForQci(), onRoute)
@@ -727,7 +724,7 @@
                   sampleTime: new Date(),
                   ref: "pre-generated block",
                   via: got.via,
-                  note: "Pre-generated — QCi serves cached photonic uQRNG numbers, deleted after use, so this block collapsed before the request; it is scored only in the pre-generated contrast readout, never in the main Stouffer combination. Via Worker — the Worker proxy called QCi server-side using the API token held as a Cloudflare secret (never in this page) and returned this draw verbatim; the checker re-checks the source field before scoring. The hash verifies the bytes."
+                  note: "Pre-generated — QCi serves cached photonic uQRNG numbers, deleted after use, so this block collapsed before the request; it is scored only in the baseline-field pair readout (pair Z), never in a tier. Via Worker — the Worker proxy called QCi server-side using the API token held as a Cloudflare secret (never in this page) and returned this draw verbatim; the checker re-checks the source field before scoring. The hash verifies the bytes."
                 };
               });
           }
@@ -788,8 +785,6 @@
 
       /* ---------- state ---------- */
       var board = {};       // sourceId -> {state, detail}
-      var baseline = null;  // draw object
-      var focus = null;
       var checkLog = [];     // completed checks
 
       function setBoard(id, state, detail) {
@@ -814,7 +809,7 @@
         var dLabel = { live: "Live", stale: "Stale", down: "Down", key: "Key needed", blocked: "Blocked here", unknown: "Unchecked", checking: "Checking…" }[d.state] || d.state;
         html += '<div class="src"><div class="top"><span class="dot ' + dDot + '"></span>' +
           '<span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span><span class="status">' + dLabel + '</span></div>' +
-          '<p class="basis">Distributed BLS threshold beacon — a fresh signed round roughly every 30 seconds, chained via previous_signature. Not quantum and not a QRNG: shown for contrast only, and never entered into the Stouffer combination. If the quantum sources deviate together and DRAND does not, that strengthens a coherence claim; if all move together, it points at a shared artefact.</p>' +
+          '<p class="basis">Distributed BLS threshold beacon — a fresh signed round roughly every 30 seconds, chained via previous_signature. Not quantum and not a QRNG: shown for contrast only, and never entered into any tier. If the quantum sources deviate together and DRAND does not, that strengthens a coherence claim; if all move together, it points at a shared artefact.</p>' +
           '<p class="meta">' + esc(d.detail) + '<br><b>' + DRAND.endpoint + '</b></p></div>';
         /* GCP 2.0 readout card */
         var g = board.gcp || { state: "unknown", detail: "Not checked yet this session." };
@@ -978,12 +973,12 @@
         });
       }
 
-      /* Main Stouffer stays over the original six sources (ANU, LfDR, NQSN,
-         QbitSeed, NIST, Qrypt) so the session trend stays comparable with
-         every earlier reading. Outshift and QCi are pre-generated: their bits
-         collapsed before the request, so they form a separate contrast pair
-         with their own Stouffer readout, shown alongside and never merged
-         into the main combination. */
+      /* Pair Stouffer (v0.8.0): the pre-generated pair (Outshift + QCi) is
+         the baseline field — bits collapsed before the question existed.
+         stoufferGroup(draw, true) combines the pair only. There is no
+         pooled main figure any more: it blurred own collapse with shared
+         bits, so v0.8.0 dropped it along with the captured-baseline
+         ritual. The live and shared tiers combine via stoufferTier below. */
       function stoufferGroup(draw, contrast) {
         var zs = [], used = [], excluded = [];
         draw.results.forEach(function (r) {
@@ -1000,8 +995,49 @@
         }
         return { Z: Z, k: zs.length, used: used, excluded: excluded, agreement: zs.length ? sameDir + " of " + zs.length + " fresh sources on the same side of ½" : "—" };
       }
-      function stouffer(draw) { return stoufferGroup(draw, false); }
       function contrastStouffer(draw) { return stoufferGroup(draw, true); }
+
+      /* Tiered decomposition: live bits and shared bits are different
+         claims. Live tier (ANU, LfDR, QbitSeed) is drawn on demand for
+         this reading alone — own collapse. Shared tier (NQSN and NIST
+         60-second beacon pulses, Qrypt pool-sampled) serves bits
+         generated independent of the asking, identical or buffered
+         across readers in the window — other collapses at the same
+         moment, so it cannot carry an imprint specific to this asker.
+         alpha_live = |Z_live - pair Z| and alpha_shared = |Z_shared -
+         pair Z| measure each tier against the baseline field (pair as
+         baseline field, live tier as own collapse, shared tier as other
+         collapses at the same moment — Alistair's framing, matching orb
+         v0.16.1). Same Stouffer form per tier, sum(z) / sqrt(n) over
+         fresh tier members; null when none fresh. December quota
+         exhaustion can leave Z_live resting on LfDR alone — n is always
+         displayed so that is visible, never hidden in a pool. */
+      function stoufferTier(draw, tier) {
+        var zs = [], used = [], excluded = [];
+        draw.results.forEach(function (r) {
+          if (r.source.tier !== tier) return;
+          if (!r.ok) { excluded.push(r.source.short + " (no sample)"); return; }
+          if (r.res.fresh) { zs.push(r.res.stats.z); used.push(r.source.short); }
+          else { excluded.push(r.source.short + (r.res.dup ? " (duplicate)" : " (stale)")); }
+        });
+        var Z = zs.length ? zs.reduce(function (a, b) { return a + b; }, 0) / Math.sqrt(zs.length) : null;
+        var sameDir = 0;
+        if (zs.length) {
+          var pos = zs.filter(function (z) { return z > 0; }).length;
+          sameDir = Math.max(pos, zs.length - pos);
+        }
+        return { Z: Z, k: zs.length, used: used, excluded: excluded, agreement: zs.length ? sameDir + " of " + zs.length + " fresh sources on the same side of ½" : "—" };
+      }
+
+      /* Alignment against the baseline field: the pre-generated pair's
+         bits collapsed before the question existed, so pair Z from the
+         same draw is the one reference guaranteed un-imprinted by the
+         asking. alpha_live = |Z_live - pair Z| (headline),
+         alpha_shared = |Z_shared - pair Z|. Null when either side is
+         not computable — reported unavailable, never manufactured. */
+      function pairAlpha(tierZ, pairZ) {
+        return (tierZ == null || pairZ == null) ? null : Math.abs(tierZ - pairZ);
+      }
 
       function renderDraw(draw, containerId, whenId) {
         $(whenId).textContent = "Fetched " + fmtTime(draw.at);
@@ -1038,10 +1074,10 @@
             html += '<div class="draw"><div class="top"><span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span>' +
               '<span class="tag ' + (draw.drand.blocked ? "warn" : "bad") + '">' + (draw.drand.blocked ? "Blocked in this view" : "Down") + '</span></div>' +
               '<p style="margin-top:10px; color:var(--ink-soft); font-size:.92rem;">' + esc(draw.drand.error) + '</p>' +
-              '<p class="foot">Control only — no DRAND round scored. DRAND never contributes to the Stouffer combination.</p></div>';
+              '<p class="foot">Control only — no DRAND round scored. DRAND never contributes to any tier.</p></div>';
           } else {
             var dr = draw.drand.res, dst = dr.stats;
-            html += '<div class="draw"><div class="top"><span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span><span class="tag warn">Control — excluded from Stouffer</span></div>' +
+            html += '<div class="draw"><div class="top"><span class="name">Control — non-quantum (DRAND, distributed BLS threshold beacon)</span><span class="tag warn">Control — excluded from tiers</span></div>' +
               '<div class="stats">' +
               '<div class="stat"><div class="v">' + fmtZ(dst.z) + '</div><div class="k">bit-balance z</div></div>' +
               '<div class="stat"><div class="v">' + fmtP(dst.p) + '</div><div class="k">two-sided p</div></div>' +
@@ -1070,59 +1106,67 @@
         return "a strong deviation (past the p < .01 line)";
       }
 
-      function renderVerdict() {
-        if (!baseline || !focus) return;
-        var bf = stouffer(baseline), ff = stouffer(focus);
-        var bc = contrastStouffer(baseline), fc = contrastStouffer(focus);
+      function renderVerdict(draw) {
+        var fl = stoufferTier(draw, "live"), fs = stoufferTier(draw, "shared");
+        var fc = contrastStouffer(draw);
         var panel = $("verdictPanel");
-        if (ff.Z == null) {
-          panel.innerHTML = '<p class="reading">No fresh source in the focus draw, so no coherence figure can be computed. Draw again — the checker does not combine stale or duplicate samples to manufacture a number.</p>' +
-            (fc.Z == null ? '' : '<p class="field">Pre-generated contrast (Outshift + QCi, never in the main combination): Z ' + fmtZ(fc.Z) + ' over ' + fc.k + ' fresh pre-generated source' + (fc.k === 1 ? "" : "s") + ' in the focus draw.</p>');
+        var alphaLive = pairAlpha(fl.Z, fc.Z);
+        var alphaShared = pairAlpha(fs.Z, fc.Z);
+        if (fl.Z == null && fs.Z == null && fc.Z == null) {
+          panel.innerHTML = '<p class="reading">No fresh source in this draw, so no tier figure can be computed. Draw again — the checker does not combine stale or duplicate samples to manufacture a number.</p>';
           return;
         }
-        var shift = (bf.Z != null) ? ff.Z - bf.Z : null;
-        var dir = ff.Z >= 0 ? "an excess of 1-bits" : "a deficit of 1-bits";
-        var pct = Math.max(2, Math.min(98, 50 + (ff.Z / 4) * 50));
-        var fieldLine;
-        if (ff.k >= 2 && Math.abs(ff.Z) >= 1.96) {
-          fieldLine = "Γ (koll) — independent laboratories collapsed in the same direction inside the same window. In the frame this checker serves, that same-direction agreement across the Θ (tha) Awareness Field's readouts is the coherence event: not one source drifting, but the field rendering consistently at several points at once.";
-        } else if (ff.k >= 2) {
-          fieldLine = "The fresh sources do not reinforce each other in this window — their deviations cancel rather than compound, which under Stouffer is what an uncoupled field looks like. Recorded as a data point in the trend, not a failure.";
+        var pct = alphaLive == null ? 0 : Math.max(1, Math.min(99, (alphaLive / 4) * 100));
+        var reading;
+        if (fl.Z == null) {
+          reading = 'No fresh live-tier source in this draw, so your own collapse cannot be read and α_live is unavailable. The shared tier and baseline field below are still shown for what they are.';
         } else {
-          fieldLine = "Only one fresh source in this window, so coherence — which is by definition a cross-source property — cannot be read yet. Draw again when more sources are fresh to widen the window.";
+          var dir = fl.Z >= 0 ? "an excess of 1-bits" : "a deficit of 1-bits";
+          reading = 'Across <b>' + fl.k + ' fresh live source' + (fl.k === 1 ? "" : "s") + '</b> (' + fl.used.join(", ") + '), your own collapse shows <b>' + bandText(fl.Z) + '</b>, toward ' + dir + '. Direction agreement: <b>' + fl.agreement + '</b>.';
+        }
+        var fieldLine;
+        if (fl.k >= 2 && Math.abs(fl.Z) >= 1.96) {
+          fieldLine = "Γ (koll) — independent laboratories collapsed in the same direction inside the same window, in the tier drawn for you alone. In the frame this checker serves, that same-direction agreement across the Θ (tha) Awareness Field's readouts is the coherence event: not one source drifting, but the field rendering consistently at several points at once.";
+        } else if (fl.k >= 2) {
+          fieldLine = "The fresh live sources do not reinforce each other in this window — their deviations cancel rather than compound, which under Stouffer is what an uncoupled field looks like. Recorded as a data point in the trend, not a failure.";
+        } else if (fl.k === 1) {
+          fieldLine = "Only one fresh live source in this window, so coherence — which is by definition a cross-source property — cannot be read from the live tier yet. α_live still measures that single collapse against the baseline field; draw again when more live sources are fresh to widen the window.";
+        } else {
+          fieldLine = "No live collapse in this window to read coherence from. The baseline field and shared tier stand as recorded; draw again when a live source is fresh.";
         }
         var drandLine = "";
         var drandRow = "";
-        if (focus.drand && focus.drand.ok) {
-          var dz = focus.drand.res.stats.z;
-          drandRow = '<span>DRAND control z (non-quantum, excluded)&nbsp; <b>' + fmtZ(dz) + ' · ' + esc(focus.drand.res.ref) + '</b></span>';
-          if (Math.abs(ff.Z) >= 1.96 && Math.abs(dz) < 1.96) {
-            drandLine = "Control contrast: the quantum sources deviate together (Stouffer Z " + fmtZ(ff.Z) + ") while the non-quantum DRAND control does not (z " + fmtZ(dz) + ") — that contrast strengthens a coherence claim, because a shared timing or scoring artefact would be expected to move the control too.";
-          } else if (Math.abs(ff.Z) >= 1.96 && Math.abs(dz) >= 1.96 && ((ff.Z > 0) === (dz > 0))) {
-            drandLine = "Control contrast — caution: the quantum sources and the non-quantum DRAND control all move together in the same direction (DRAND z " + fmtZ(dz) + "). That pattern points at a shared artefact rather than a quantum-only coherence signal, so this window should be weighted accordingly.";
-          } else if (Math.abs(dz) >= 1.96 && Math.abs(ff.Z) < 1.96) {
-            drandLine = "Control contrast: DRAND alone deviates (z " + fmtZ(dz) + ") while the quantum combination does not — the control is doing its job, flagging movement that is not a cross-quantum coherence event.";
+        if (draw.drand && draw.drand.ok) {
+          var dz = draw.drand.res.stats.z;
+          drandRow = '<span>DRAND control z (non-quantum, excluded)&nbsp; <b>' + fmtZ(dz) + ' · ' + esc(draw.drand.res.ref) + '</b></span>';
+          if (fl.Z != null && Math.abs(fl.Z) >= 1.96 && Math.abs(dz) < 1.96) {
+            drandLine = "Control contrast: the live tier deviates together (Z_live " + fmtZ(fl.Z) + ") while the non-quantum DRAND control does not (z " + fmtZ(dz) + ") — that contrast strengthens a coherence claim, because a shared timing or scoring artefact would be expected to move the control too.";
+          } else if (fl.Z != null && Math.abs(fl.Z) >= 1.96 && Math.abs(dz) >= 1.96 && ((fl.Z > 0) === (dz > 0))) {
+            drandLine = "Control contrast — caution: the live tier and the non-quantum DRAND control all move together in the same direction (DRAND z " + fmtZ(dz) + "). That pattern points at a shared artefact rather than a quantum-only coherence signal, so this window should be weighted accordingly.";
+          } else if (Math.abs(dz) >= 1.96 && (fl.Z == null || Math.abs(fl.Z) < 1.96)) {
+            drandLine = "Control contrast: DRAND alone deviates (z " + fmtZ(dz) + ") while the live tier does not — the control is doing its job, flagging movement that is not a cross-quantum coherence event.";
           } else {
-            drandLine = "Control contrast: DRAND (z " + fmtZ(dz) + ") and the quantum combination are both within ordinary fluctuation in this window — no contrast signal either way.";
+            drandLine = "Control contrast: DRAND (z " + fmtZ(dz) + ") and the live tier are both within ordinary fluctuation in this window — no contrast signal either way.";
           }
         } else {
-          drandRow = '<span>DRAND control z (non-quantum, excluded)&nbsp; <b>no control round in focus draw</b></span>';
-          drandLine = "Control contrast unavailable — no DRAND round was received in the focus draw, so no contrast reading is claimed.";
+          drandRow = '<span>DRAND control z (non-quantum, excluded)&nbsp; <b>no control round in this draw</b></span>';
+          drandLine = "Control contrast unavailable — no DRAND round was received in this draw, so no contrast reading is claimed.";
         }
         panel.innerHTML =
-          '<div class="verdict"><div class="bigz"><div class="z mono">' + fmtZ(ff.Z) + '</div><div class="k">Stouffer Z · focus</div>' +
-          '<div class="gauge"><div class="band" style="left:25.5%; width:49%;"></div><div class="zero"></div><div class="marker" style="left:' + pct + '%;"></div></div>' +
-          '<div class="gauge-scale"><span>−4</span><span>−1.96</span><span>0</span><span>+1.96</span><span>+4</span></div></div>' +
-          '<div><p class="reading">Across <b>' + ff.k + ' fresh source' + (ff.k === 1 ? "" : "s") + '</b> (' + ff.used.join(", ") + '), the focus draw shows <b>' + bandText(ff.Z) + '</b>, toward ' + dir + '. Direction agreement: <b>' + ff.agreement + '</b>.</p>' +
+          '<div class="verdict"><div class="bigz"><div class="z mono">' + (alphaLive == null ? "—" : fmtZ(alphaLive)) + '</div><div class="k">α_live · own collapse vs baseline field</div>' +
+          '<div class="gauge"><div class="band" style="left:0; width:49%;"></div><div class="zero" style="left:0;"></div><div class="marker" style="left:' + pct + '%;"></div></div>' +
+          '<div class="gauge-scale"><span>0</span><span>1.96</span><span>4</span></div></div>' +
+          '<div><p class="reading">' + reading + '</p>' +
           '<p class="field">' + fieldLine + '</p>' +
           '<p class="field">' + drandLine + '</p>' +
           '<div class="rows">' +
-          '<span>Baseline Stouffer Z&nbsp; <b>' + (bf.Z == null ? "not computable (no fresh source)" : fmtZ(bf.Z) + " over " + bf.k + " source" + (bf.k === 1 ? "" : "s")) + '</b></span>' +
-          '<span>Alignment shift (focus − baseline)&nbsp; <b>' + (shift == null ? "—" : fmtZ(shift)) + '</b></span>' +
-          '<span>Pre-generated contrast Z · focus (Outshift + QCi, never in main)&nbsp; <b>' + (fc.Z == null ? "not computable (no fresh pre-generated source)" : fmtZ(fc.Z) + " over " + fc.k + " source" + (fc.k === 1 ? "" : "s") + " (" + fc.used.join(", ") + ")") + '</b></span>' +
-          '<span>Pre-generated contrast baseline / shift&nbsp; <b>' + (bc.Z == null ? "not computable" : fmtZ(bc.Z) + " over " + bc.k + " source" + (bc.k === 1 ? "" : "s")) + ' / ' + ((fc.Z == null || bc.Z == null) ? "—" : fmtZ(fc.Z - bc.Z)) + '</b></span>' +
+          '<span>Live-tier alignment α_live = |Z_live − pair Z| (own collapse against baseline field)&nbsp; <b>' + (alphaLive == null ? ("unavailable (" + (fl.Z == null ? "no fresh live-tier source" : "no fresh pre-generated source") + " in this draw)") : fmtZ(alphaLive)) + '</b></span>' +
+          '<span>Shared-tier alignment α_shared = |Z_shared − pair Z| (other collapses against baseline field)&nbsp; <b>' + (alphaShared == null ? ("unavailable (" + (fs.Z == null ? "no fresh shared-tier source" : "no fresh pre-generated source") + " in this draw)") : fmtZ(alphaShared)) + '</b></span>' +
+          '<span>Live-tier Z (ANU, LfDR, QbitSeed — on-demand, own collapse)&nbsp; <b>' + (fl.Z == null ? "not computable (no fresh live-tier source)" : fmtZ(fl.Z) + " over " + fl.k + " source" + (fl.k === 1 ? "" : "s") + " (" + fl.used.join(", ") + ")") + (fl.excluded.length ? " · excluded: " + fl.excluded.join(" · ") : "") + '</b></span>' +
+          '<span>Shared-tier Z (NQSN, NIST, Qrypt — shared pulses / pool, other collapses)&nbsp; <b>' + (fs.Z == null ? "not computable (no fresh shared-tier source)" : fmtZ(fs.Z) + " over " + fs.k + " source" + (fs.k === 1 ? "" : "s") + " (" + fs.used.join(", ") + ")") + (fs.excluded.length ? " · excluded: " + fs.excluded.join(" · ") : "") + '</b></span>' +
+          '<span>Baseline-field pair Z (Outshift + QCi, pre-generated)&nbsp; <b>' + (fc.Z == null ? "not computable (no fresh pre-generated source)" : fmtZ(fc.Z) + " over " + fc.k + " source" + (fc.k === 1 ? "" : "s") + " (" + fc.used.join(", ") + ")") + (fc.excluded.length ? " · excluded: " + fc.excluded.join(" · ") : "") + '</b></span>' +
           drandRow +
-          '<span>Excluded from main combination&nbsp; <b>' + ((ff.excluded.length ? ff.excluded.join(" · ") + " · " : "") + "Outshift + QCi (pre-generated contrast, by design)" + (fc.excluded.length ? " · contrast excluded: " + fc.excluded.join(" · ") : "") + " · DRAND (control, by design) · GCP 2.0 (readout, by design)") + '</b></span>' +
+          '<span>Excluded by design&nbsp; <b>DRAND (control) · GCP 2.0 (readout)</b></span>' +
           '</div></div></div>';
       }
 
@@ -1131,41 +1175,42 @@
         if (!checkLog.length) { list.innerHTML = '<div class="empty">No completed checks yet this session.</div>'; $("trend").style.display = "none"; return; }
         var html = "";
         checkLog.slice().reverse().forEach(function (h) {
+          /* Guard every field: log entries from earlier versions (main Z,
+             shift, contrast fields) must render without crashing. */
           html += '<div class="logrow"><span class="t">' + fmtTime(h.at) + '</span>' +
-            '<span class="zz">Z ' + fmtZ(h.focusZ) + '</span>' +
-            '<span>shift ' + (h.shift == null ? "—" : fmtZ(h.shift)) + '</span>' +
-            '<span>' + h.k + ' fresh source' + (h.k === 1 ? "" : "s") + '</span>' +
-            '<span>contrast Z ' + (h.contrastZ == null ? "—" : fmtZ(h.contrastZ)) + ' · contrast shift ' + (h.contrastShift == null ? "—" : fmtZ(h.contrastShift)) + '</span>' +
+            '<span class="zz">α live ' + (h.alphaLive == null ? "—" : fmtZ(h.alphaLive)) + '</span>' +
+            '<span>α shared ' + (h.alphaShared == null ? "—" : fmtZ(h.alphaShared)) + '</span>' +
+            '<span>Z live ' + (h.zLive == null ? "—" : fmtZ(h.zLive)) + ' · Z shared ' + (h.zShared == null ? "—" : fmtZ(h.zShared)) + ' · pair Z ' + (h.pairZ == null ? "—" : fmtZ(h.pairZ)) + '</span>' +
+            '<span>' + (h.kLive == null ? "—" : h.kLive) + ' live · ' + (h.kShared == null ? "—" : h.kShared) + ' shared fresh</span>' +
             (h.intent ? '<span class="intent">“' + esc(h.intent) + '”</span>' : '') + '</div>';
         });
         list.innerHTML = html;
-        /* trend chart */
+        /* trend chart: alpha_live solid, alpha_shared dashed amber.
+           Alpha is an absolute distance (>= 0), so the axis runs 0..4. */
         var svg = $("trend");
         svg.style.display = "block";
-        var W = 640, H = 150, mid = H / 2, scale = (H / 2 - 14) / 4;
-        var y = function (z) { return mid - Math.max(-4, Math.min(4, z)) * scale; };
+        var W = 640, H = 150, scale = (H - 28) / 4;
+        var y = function (a) { return (H - 14) - Math.max(0, Math.min(4, a)) * scale; };
         var parts = [];
         parts.push('<line x1="0" y1="' + y(1.96) + '" x2="' + W + '" y2="' + y(1.96) + '" stroke="var(--line)" stroke-dasharray="4 4"/>');
-        parts.push('<line x1="0" y1="' + y(-1.96) + '" x2="' + W + '" y2="' + y(-1.96) + '" stroke="var(--line)" stroke-dasharray="4 4"/>');
-        parts.push('<line x1="0" y1="' + mid + '" x2="' + W + '" y2="' + mid + '" stroke="var(--ink-faint)" stroke-width="1"/>');
-        parts.push('<text x="4" y="' + (y(1.96) - 4) + '" font-size="10" fill="var(--ink-faint)" font-family="IBM Plex Mono, monospace">+1.96</text>');
-        parts.push('<text x="4" y="' + (y(-1.96) + 12) + '" font-size="10" fill="var(--ink-faint)" font-family="IBM Plex Mono, monospace">−1.96</text>');
+        parts.push('<line x1="0" y1="' + y(0) + '" x2="' + W + '" y2="' + y(0) + '" stroke="var(--ink-faint)" stroke-width="1"/>');
+        parts.push('<text x="4" y="' + (y(1.96) - 4) + '" font-size="10" fill="var(--ink-faint)" font-family="IBM Plex Mono, monospace">1.96</text>');
+        parts.push('<text x="4" y="' + (y(0) + 12) + '" font-size="10" fill="var(--ink-faint)" font-family="IBM Plex Mono, monospace">0</text>');
         var n = checkLog.length;
         var x = function (i) { return n === 1 ? W / 2 : 30 + (W - 60) * (i / (n - 1)); };
-        var pts = checkLog.map(function (h, i) { return x(i) + "," + y(h.focusZ); }).join(" ");
-        if (n > 1) parts.push('<polyline points="' + pts + '" fill="none" stroke="var(--signal)" stroke-width="2"/>');
+        var lpts = [], spts = [];
         checkLog.forEach(function (h, i) {
-          parts.push('<circle cx="' + x(i) + '" cy="' + y(h.focusZ) + '" r="4" fill="var(--signal)"><title>Check ' + (i + 1) + ': main Z ' + fmtZ(h.focusZ) + '</title></circle>');
+          if (h.alphaLive != null) lpts.push(x(i) + "," + y(h.alphaLive));
+          if (h.alphaShared != null) spts.push(x(i) + "," + y(h.alphaShared));
         });
-        /* pre-generated contrast series — dashed amber, never merged with main */
-        var cpts = [];
-        checkLog.forEach(function (h, i) { if (h.contrastZ != null) cpts.push(x(i) + "," + y(h.contrastZ)); });
-        if (cpts.length > 1) parts.push('<polyline points="' + cpts.join(" ") + '" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>');
+        if (lpts.length > 1) parts.push('<polyline points="' + lpts.join(" ") + '" fill="none" stroke="var(--signal)" stroke-width="2"/>');
+        if (spts.length > 1) parts.push('<polyline points="' + spts.join(" ") + '" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>');
         checkLog.forEach(function (h, i) {
-          if (h.contrastZ != null) parts.push('<circle cx="' + x(i) + '" cy="' + y(h.contrastZ) + '" r="3.5" fill="var(--amber)"><title>Check ' + (i + 1) + ': pre-generated contrast Z ' + fmtZ(h.contrastZ) + '</title></circle>');
+          if (h.alphaLive != null) parts.push('<circle cx="' + x(i) + '" cy="' + y(h.alphaLive) + '" r="4" fill="var(--signal)"><title>Check ' + (i + 1) + ': α_live ' + fmtZ(h.alphaLive) + '</title></circle>');
+          if (h.alphaShared != null) parts.push('<circle cx="' + x(i) + '" cy="' + y(h.alphaShared) + '" r="3.5" fill="var(--amber)"><title>Check ' + (i + 1) + ': α_shared ' + fmtZ(h.alphaShared) + '</title></circle>');
         });
-        parts.push('<text x="' + (W - 150) + '" y="14" font-size="10" fill="var(--signal)" font-family="IBM Plex Mono, monospace">— main Z</text>');
-        parts.push('<text x="' + (W - 150) + '" y="27" font-size="10" fill="var(--amber)" font-family="IBM Plex Mono, monospace">- - contrast Z</text>');
+        parts.push('<text x="' + (W - 150) + '" y="14" font-size="10" fill="var(--signal)" font-family="IBM Plex Mono, monospace">— α_live</text>');
+        parts.push('<text x="' + (W - 150) + '" y="27" font-size="10" fill="var(--amber)" font-family="IBM Plex Mono, monospace">- - α_shared</text>');
         svg.innerHTML = parts.join("");
       }
 
@@ -1223,8 +1268,7 @@
       var busy = false;
       function setBusy(b) {
         busy = b;
-        $("btnTest").disabled = b; $("btnBaseline").disabled = b;
-        $("btnFocus").disabled = b || !baseline;
+        $("btnTest").disabled = b; $("btnDraw").disabled = b;
         $("btnUsage").disabled = b;
       }
       function say(html, isErr) {
@@ -1257,45 +1301,26 @@
         });
       });
 
-      $("btnBaseline").addEventListener("click", function () {
+      $("btnDraw").addEventListener("click", function () {
         if (busy) return; setBusy(true);
-        say("Capturing baseline — fetching all sources in parallel, no focus applied…");
+        say("Running draw — fetching all sources in parallel…");
         checkGcp();
-        runDraw("baseline").then(function (draw) {
-          baseline = draw; focus = null;
-          renderDraw(draw, "baseDraws", "baseWhen");
-          $("focusDraws").innerHTML = '<div class="empty">Baseline captured. Hold your intention now, then run the focus draw.</div>';
-          $("focusWhen").textContent = "";
-          $("verdictPanel").innerHTML = '<p class="empty" style="border:none; padding:6px 0;">Baseline in. Run the focus draw to read coherence and the baseline → focus shift.</p>';
-          var f = stouffer(draw), fc0 = contrastStouffer(draw);
-          say("Baseline captured at " + fmtTime(draw.at) + " — Stouffer Z " + (f.Z == null ? "not computable (no fresh source)" : fmtZ(f.Z) + " over " + f.k + " fresh source" + (f.k === 1 ? "" : "s")) +
-            (fc0.Z == null ? "" : "; pre-generated contrast Z " + fmtZ(fc0.Z) + " over " + fc0.k) +
-            ". Now hold your intention and run the focus draw.");
-          setBusy(false);
-          $("btnFocus").disabled = false;
-        });
-      });
-
-      $("btnFocus").addEventListener("click", function () {
-        if (busy || !baseline) return; setBusy(true);
-        say("Running focus draw — fetching all sources in parallel…");
-        runDraw("focus").then(function (draw) {
-          focus = draw;
-          renderDraw(draw, "focusDraws", "focusWhen");
-          renderVerdict();
-          var ff = stouffer(focus), bf = stouffer(baseline);
-          var fc1 = contrastStouffer(focus), bc1 = contrastStouffer(baseline);
-          if (ff.Z != null) {
+        runDraw("draw").then(function (draw) {
+          renderDraw(draw, "drawDraws", "drawWhen");
+          renderVerdict(draw);
+          var fl1 = stoufferTier(draw, "live"), fs1 = stoufferTier(draw, "shared");
+          var fc1 = contrastStouffer(draw);
+          if (fl1.Z != null || fs1.Z != null || fc1.Z != null) {
             checkLog.push({
-              at: draw.at, focusZ: ff.Z, k: ff.k,
-              shift: bf.Z == null ? null : ff.Z - bf.Z,
-              contrastZ: fc1.Z, contrastK: fc1.k,
-              contrastShift: (fc1.Z == null || bc1.Z == null) ? null : fc1.Z - bc1.Z,
+              at: draw.at,
+              zLive: fl1.Z, zShared: fs1.Z, pairZ: fc1.Z,
+              alphaLive: pairAlpha(fl1.Z, fc1.Z), alphaShared: pairAlpha(fs1.Z, fc1.Z),
+              kLive: fl1.k, kShared: fs1.k,
               intent: $("intent").value.trim()
             });
             renderLog();
           }
-          say("Focus draw complete at " + fmtTime(draw.at) + ". Coherence reading below; this check is in the session log.");
+          say("Draw complete at " + fmtTime(draw.at) + ". Coherence reading below; this check is in the session log.");
           setBusy(false);
         });
       });
@@ -1330,18 +1355,15 @@
         var clone = document.documentElement.cloneNode(true);
         var setHtml = function (sel, html) { var el = clone.querySelector(sel); if (el) el.innerHTML = html; };
         setHtml("#sourceBoard", "");
-        setHtml("#baseDraws", '<div class="empty">No baseline captured yet — this is your field state before focus, taken with the same sources and the same statistic.</div>');
-        setHtml("#focusDraws", '<div class="empty">No focus draw yet. Capture a baseline first, hold your intention, then run the focus draw.</div>');
-        setHtml("#verdictPanel", '<p class="empty" style="border:none; padding:6px 0;">Complete a baseline and a focus draw to read cross-source coherence and your baseline → focus shift.</p>');
+        setHtml("#drawDraws", '<div class="empty">No draw yet. State your intention, hold it, then run the draw — the pre-generated pair is the baseline field, so there is no baseline to capture first.</div>');
+        setHtml("#verdictPanel", '<p class="empty" style="border:none; padding:6px 0;">Run a draw to read your own collapse (live tier) and the shared tier against the baseline field (pre-generated pair).</p>');
         setHtml("#logList", '<div class="empty">No completed checks yet this session.</div>');
         setHtml("#runLine", "");
-        setHtml("#baseWhen", "");
-        setHtml("#focusWhen", "");
+        setHtml("#drawWhen", "");
         var trend = clone.querySelector("#trend");
         if (trend) { trend.innerHTML = ""; trend.setAttribute("style", "display:none;"); }
-        var bf = clone.querySelector("#btnFocus"); if (bf) bf.setAttribute("disabled", "");
         var bt = clone.querySelector("#btnTest"); if (bt) bt.removeAttribute("disabled");
-        var bb = clone.querySelector("#btnBaseline"); if (bb) bb.removeAttribute("disabled");
+        var bd = clone.querySelector("#btnDraw"); if (bd) bd.removeAttribute("disabled");
         var bu = clone.querySelector("#btnUsage"); if (bu) { bu.removeAttribute("disabled"); bu.textContent = "Check usage"; }
         var html = "<!doctype html>\n" + clone.outerHTML;
         var blob = new Blob([html], { type: "text/html" });
