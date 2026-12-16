@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.3 — 2026-12-16
+
+- Shared tier renamed: the **field-weather** at the same moment replaces "other collapses" in the lede, protocol box, tier/alignment prose, code comment, α_shared and Z_shared readout labels, and README. The shared bits are ambient field conditions the asker's own collapse occurs within, identical for every reader in the window — not other people's collapses pulled into the reading.
+- Wording only. Architecture unchanged: shared tier remains statistics only (Z_shared, α_shared), live tier remains own collapse, pair remains baseline field. No mechanics, math, or scoring changed. Historical entries keep their original phrasing.
+
 ## v0.8.2 — 2026-12-14
 
 - Ko-fi support link added: "Support the tools: ko-fi.com/alistairatrus11" (https://ko-fi.com/alistairatrus11) in the page footer and README, so people can donate to support the tools. Footer version bumped; no draw, scoring, or usage code changed.
