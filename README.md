@@ -1,6 +1,6 @@
 # QRNG Coherence Checker
 
-Standalone multi-source QRNG coherence checker. It fetches real quantum random numbers from multiple public sources, in parallel, and reads them in three tiers — live/on-demand sources as the user's own collapse, shared sources as other collapses at the same moment, and a pre-generated pair as the baseline field both are measured against. Nothing is generated or simulated locally.
+Standalone multi-source QRNG coherence checker. It fetches real quantum random numbers from multiple public sources, in parallel, and reads them in three tiers — live/on-demand sources as the user's own collapse, shared sources as field-weather at the same moment, and a pre-generated pair as the baseline field both are measured against. Nothing is generated or simulated locally.
 
 Live site: https://alistair-atrus.github.io/qrng-coherence-checker/
 
@@ -32,7 +32,7 @@ A labelled local control using `crypto.getRandomValues()` is available for compa
 1. **Test connections** — fetches each source and reports status, timestamp, bytes, and route.
 2. **Run draw** — one draw, all sources in parallel, while the user holds their intention / question. There is no captured baseline: the pre-generated pair is the baseline field, its bits collapsed before the question existed.
 3. **Score** — per source: bit-balance z-score, p-value, runs test, bit map, and SHA-256 of the raw bytes.
-4. **Tiers** — each tier combines its fresh sources by Stouffer Z = Σz / √k: Z_live over the on-demand sources (ANU, LfDR, QbitSeed — drawn for this reading alone, the only bits that can carry an asker-specific imprint; your own collapse), Z_shared over the shared sources (NQSN, NIST beacon pulses and Qrypt pool-sampled bytes — generated independent of the asking, the same for every reader in the window; other collapses at the same moment), and pair Z over the pre-generated pair (Outshift + QCi — the baseline field). Same-direction deviation at the same time across independent sources within a tier is the coherence signal; a single source drifting alone is not. There is no pooled main figure — it blurred own collapse with shared bits, so v0.8.0 dropped it, along with the captured-baseline ritual and baseline shift. No tier weights are invented. When monthly quotas run out (ANU and QbitSeed each December), Z_live may rest on LfDR alone — the displayed n makes that visible.
+4. **Tiers** — each tier combines its fresh sources by Stouffer Z = Σz / √k: Z_live over the on-demand sources (ANU, LfDR, QbitSeed — drawn for this reading alone, the only bits that can carry an asker-specific imprint; your own collapse), Z_shared over the shared sources (NQSN, NIST beacon pulses and Qrypt pool-sampled bytes — generated independent of the asking, the same for every reader in the window; the field-weather at the same moment), and pair Z over the pre-generated pair (Outshift + QCi — the baseline field). Same-direction deviation at the same time across independent sources within a tier is the coherence signal; a single source drifting alone is not. There is no pooled main figure — it blurred own collapse with shared bits, so v0.8.0 dropped it, along with the captured-baseline ritual and baseline shift. No tier weights are invented. When monthly quotas run out (ANU and QbitSeed each December), Z_live may rest on LfDR alone — the displayed n makes that visible.
 5. **Alignment** — headline figure is α_live = |Z_live − pair Z| from the same draw: own collapse against the baseline field. Beside it, α_shared = |Z_shared − pair Z| measures the shared tier against the same pair. Both are in the session log and trend (α_live solid, α_shared dashed). When neither pre-generated source is fresh, both α figures are reported unavailable; each is likewise unavailable when no source of its tier is fresh. One draw proves nothing; a trend is the signal.
 
 Every reading shows provenance: source, time, status, route, raw hash. If a source is down, stale, or key-gated, it is shown as such and excluded by name. No source is silently replaced with a pseudo-random fallback.
@@ -74,4 +74,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.8.2 — 2026-12-14. See `CHANGELOG.md`.
+v0.8.3 — 2026-12-16. See `CHANGELOG.md`.
