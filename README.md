@@ -6,6 +6,8 @@ Live site: https://alistair-atrus.github.io/qrng-coherence-checker/
 
 Support the tools: [ko-fi.com/alistairatrus11](https://ko-fi.com/alistairatrus11)
 
+[Join the Order of the Chrysalis on Discord](https://discord.gg/JshTph47a3)
+
 ## Sources
 
 | Source | What it is | Key needed | Status, 2026-12-13 |
@@ -74,4 +76,4 @@ Caveats, verified 2026-11-26: that shared token is rate-limited for all visitors
 
 ## Version
 
-v0.8.3 — 2026-12-16. See `CHANGELOG.md`.
+v0.8.4 — 2026-12-17. See `CHANGELOG.md`.
