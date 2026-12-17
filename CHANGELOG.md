@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.8.4 — 2026-12-17
+
+- Discord invite added: "Join the Order of the Chrysalis on Discord" (https://discord.gg/JshTph47a3) under the Ko-fi link in the page footer and README. Footer version bumped; no draw, scoring, or usage code changed.
+
 ## v0.8.3 — 2026-12-16
 
 - Shared tier renamed: the **field-weather** at the same moment replaces "other collapses" in the lede, protocol box, tier/alignment prose, code comment, α_shared and Z_shared readout labels, and README. The shared bits are ambient field conditions the asker's own collapse occurs within, identical for every reader in the window — not other people's collapses pulled into the reading.
